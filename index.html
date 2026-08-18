@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrimeGPT — AI Police Documentation & Legal Intelligence Platform</title>
+<meta name="description" content="CrimeGPT: Gujarat Police AI-powered crime documentation and legal intelligence platform. 100% offline static build.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Inter"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  /* ── DARK THEME (default) ── */
+  :root {
+    --navy: #07111F;
+    --navy-card: #0E1E30;
+    --navy-border: #1A3048;
+    --navy-hover: #162840;
+    --input-bg: #060E18;
+    --input-bg-focus: #070F1C;
+    --gold: #D4A84B;
+    --gold-light: #E8C570;
+    --blue: #2C7EF8;
+    --blue-dark: #1A5FD4;
+    --emerald: #18A76B;
+    --rose: #DC3545;
+    --text-primary: #E8EFF8;
+    --text-secondary: #7A9BBD;
+    --text-muted: #4A6880;
+    --text-muted2: #2A4060;
+    --shadow-md: 0 8px 30px -5px rgba(0,0,0,0.5);
+    --brand-col-bg: linear-gradient(160deg,#07111F 0%,#0A1830 50%,#060D18 100%);
+    --modal-overlay-bg: rgba(5,10,20,0.88);
+    --doc-bg: #040A15;
+    --toast-ok-bg: #0A1F12;
+    --toast-warn-bg: #1F180A;
+    --scroll-track: #060E18;
+    --scroll-thumb: #1A3048;
+    --scroll-thumb-h: #2C4E70;
+    --auth-surface-shadow: 0 20px 60px -15px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    --theme-toggle-bg: rgba(255,255,255,0.06);
+    --theme-toggle-border: rgba(255,255,255,0.12);
+    --theme-toggle-color: #D4A84B;
+  }
+
+  /* ── LIGHT THEME ── */
+  body.light {
+    --navy: #F0F4FA;
+    --navy-card: #FFFFFF;
+    --navy-border: #D5DCE8;
+    --navy-hover: #EBF0F9;
+    --input-bg: #F7F9FC;
+    --input-bg-focus: #EDF2FC;
+    --gold: #B07A1A;
+    --gold-light: #C8981F;
+    --blue: #1A5FD4;
+    --blue-dark: #1249B0;
+    --emerald: #0E8A55;
+    --rose: #C0192A;
+    --text-primary: #0F1E30;
+    --text-secondary: #3A5A7A;
+    --text-muted: #5A7A96;
+    --text-muted2: #8AA3BA;
+    --shadow-md: 0 8px 30px -5px rgba(0,0,0,0.14);
+    --brand-col-bg: linear-gradient(160deg,#E8EFF8 0%,#D8E5F5 50%,#EBF1FA 100%);
+    --modal-overlay-bg: rgba(10,20,40,0.6);
+    --doc-bg: #F0F4FA;
+    --toast-ok-bg: #E6F7EE;
+    --toast-warn-bg: #FFF7E6;
+    --scroll-track: #E8EEF6;
+    --scroll-thumb: #C0CDD8;
+    --scroll-thumb-h: #95AECC;
+    --auth-surface-shadow: 0 20px 60px -15px rgba(0,80,160,0.12), 0 0 0 1px rgba(0,0,0,0.05) inset;
+    --theme-toggle-bg: rgba(0,0,0,0.05);
+    --theme-toggle-border: rgba(0,0,0,0.12);
+    --theme-toggle-color: #1A5FD4;
+  }
+
+  /* Light theme — extra overrides for elements with hardcoded dark values */
+  body.light .doc-paper { box-shadow: 0 4px 20px -5px rgba(0,80,160,0.1); border-color: #C8D4E0; }
+  body.light .modal-overlay { background: var(--modal-overlay-bg); }
+  body.light .toast-ok  { background: var(--toast-ok-bg);   border-color: rgba(14,138,85,0.35);  color: #0E7A45; }
+  body.light .toast-warn{ background: var(--toast-warn-bg); border-color: rgba(200,130,30,0.35); color: #9A6210; }
+  body.light .auth-surface { box-shadow: var(--auth-surface-shadow); }
+  body.light #loginBrandCol  { border-right-color: var(--navy-border); }
+  body.light #signupBrandCol { border-right-color: var(--navy-border); }
+  /* Light: brand col gradient text fix */
+  body.light #loginBrandCol  h1,
+  body.light #signupBrandCol h1 { color: #0F1E30; }
+  body.light #loginBrandCol  p,
+  body.light #signupBrandCol p  { color: #3A5A7A; }
+  /* Nav active state */
+  body.light .nav-item.active { background: rgba(26,95,212,0.1); color: #1A5FD4; border-left-color: #B07A1A; }
+  /* Scrollbar */
+  body.light ::-webkit-scrollbar-track { background: var(--scroll-track); }
+  body.light ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); }
+  body.light ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-h); }
+  /* Transitions for theme switch */
+  body, .card, .f-input, .nav-item, .btn-outline, header, aside, main, .kpi-card {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--navy);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    height: 100%;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--scroll-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-h); }
+
+  /* Auth Panel Shared Styles */
+  .auth-surface {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 12px;
+    box-shadow: var(--auth-surface-shadow);
+  }
+
+  /* Form inputs */
+  .f-input {
+    background: var(--input-bg);
+    border: 1px solid var(--navy-border);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+  .f-input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(44, 126, 248, 0.18);
+    background: var(--input-bg-focus);
+  }
+  .f-input::placeholder { color: var(--text-muted); font-size: 13px; }
+  .f-input-icon { padding-left: 40px; }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #2C7EF8 0%, #1A5FD4 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+    width: 100%;
+  }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #D4A84B 0%, #B88A30 100%);
+    color: #07111F;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+    width: 100%;
+  }
+  .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-gold:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--navy-border);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn-outline:hover { background: var(--navy-hover); border-color: var(--navy-border); color: var(--text-primary); }
+
+  .btn-sm {
+    padding: 6px 14px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .btn-danger {
+    background: rgba(220, 53, 69, 0.12);
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    color: #F07080;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-danger:hover { background: rgba(220, 53, 69, 0.22); }
+
+  /* Labels */
+  .f-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* Navigation */
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: var(--navy-hover); color: var(--text-primary); }
+  .nav-item.active {
+    background: rgba(44, 126, 248, 0.1);
+    color: #60A5FA;
+    border-left-color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 10px;
+  }
+  .card-hover { transition: border-color 0.2s, box-shadow 0.2s; }
+  .card-hover:hover {
+    border-color: rgba(44, 126, 248, 0.4);
+    box-shadow: 0 4px 20px -5px rgba(44, 126, 248, 0.14);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .badge-gold { background: rgba(212, 168, 75, 0.15); color: #D4A84B; border: 1px solid rgba(212, 168, 75, 0.3); }
+  .badge-blue { background: rgba(44, 126, 248, 0.15); color: #60A5FA; border: 1px solid rgba(44, 126, 248, 0.3); }
+  .badge-emerald { background: rgba(24, 167, 107, 0.15); color: #34D399; border: 1px solid rgba(24, 167, 107, 0.3); }
+  .badge-rose { background: rgba(220, 53, 69, 0.12); color: #F87171; border: 1px solid rgba(220, 53, 69, 0.3); }
+  .badge-amber { background: rgba(245, 158, 11, 0.12); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .badge-purple { background: rgba(139, 92, 246, 0.12); color: #A78BFA; border: 1px solid rgba(139, 92, 246, 0.3); }
+
+  /* Section header */
+  .section-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 12px;
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+
+  /* Dividers */
+  .divider { border: none; border-top: 1px solid var(--navy-border); margin: 0; }
+
+  /* Document paper */
+  .doc-paper {
+    background: #FFFFFF;
+    color: #1A1A1A;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.75;
+    border: 1px solid #D0D8E4;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.88);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+
+  /* Animations */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  @keyframes checkDraw {
+    0%   { stroke-dashoffset: 60; opacity: 0; }
+    40%  { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
+  }
+  .check-path {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: checkDraw 0.5s 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.22s ease-out forwards; }
+
+  @keyframes ringPulse {
+    0%   { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .ring-pulse {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--emerald);
+    animation: ringPulse 1.4s ease-out infinite;
+  }
+
+  /* Toast */
+  .toast-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    border: 1px solid;
+    transition: opacity 0.25s, transform 0.25s;
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  .toast-ok { background: #0A1F12; border-color: rgba(24, 167, 107, 0.4); color: #6EE7B7; }
+  .toast-warn { background: #1F180A; border-color: rgba(245, 158, 11, 0.4); color: #FCD34D; }
+  .toast-show { transform: translateY(0); opacity: 1; }
+
+  /* Timeline */
+  .timeline-line {
+    position: absolute;
+    left: 7px; top: 20px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--blue), var(--gold), var(--emerald));
+    opacity: 0.4;
+  }
+
+  /* Stat ring helper */
+  .kpi-card {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .kpi-card:hover { border-color: rgba(44,126,248,0.4); }
+
+  /* Theme toggle button */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--theme-toggle-border);
+    background: var(--theme-toggle-bg);
+    color: var(--theme-toggle-color);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+    flex-shrink: 0;
+  }
+  .theme-toggle:hover { transform: rotate(20deg) scale(1.08); }
+  .theme-toggle svg { transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); }
+
+  /* Print */
+  @media print {
+    body * { visibility: hidden; }
+    #printZone, #printZone * { visibility: visible; }
+    #printZone { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====================================================================
+     SVG ICON SPRITE — All icons defined here, used via <use href="#...">
+     ==================================================================== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" id="iconSprite">
+  <!-- Sun -->
+  <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+  </symbol>
+  <!-- Moon -->
+  <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+  </symbol>
+  <!-- Shield -->
+  <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2L3.5 6.5v5.5C3.5 17.1 7.1 21.7 12 23c4.9-1.3 8.5-5.9 8.5-11V6.5L12 2z"/>
+  </symbol>
+  <!-- Home -->
+  <symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-5H9v5H4a1 1 0 01-1-1V9.5z"/>
+  </symbol>
+  <!-- Plus -->
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <!-- Clock -->
+  <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14.5"/>
+  </symbol>
+  <!-- Document -->
+  <symbol id="ic-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+    <line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+  </symbol>
+  <!-- Scale/Law -->
+  <symbol id="ic-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="3" x2="12" y2="21"/><path d="M3 6l9-3 9 3"/><path d="M3 12l3 6H0l3-6z"/><path d="M21 12l3 6h-6l3-6z"/>
+  </symbol>
+  <!-- Archive -->
+  <symbol id="ic-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/>
+    <line x1="10" y1="12" x2="14" y2="12"/>
+  </symbol>
+  <!-- Satellite/Cross -->
+  <symbol id="ic-satellite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 000 11.4M17.7 17.7a8 8 0 000-11.4M3.5 3.5a13 13 0 000 17M20.5 20.5a13 13 0 000-17"/>
+  </symbol>
+  <!-- Search -->
+  <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <!-- Target -->
+  <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+  </symbol>
+  <!-- Arrow right -->
+  <symbol id="ic-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+  </symbol>
+  <!-- Logout -->
+  <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol>
+  <!-- Check -->
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </symbol>
+  <!-- Alert / Warn -->
+  <symbol id="ic-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M10.3 3.3l-8.5 14.7A2 2 0 003.5 21h17a2 2 0 001.7-3L13.7 3.3a2 2 0 00-3.4 0z"/>
+    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <!-- User -->
+  <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <!-- Lock -->
+  <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+  </symbol>
+  <!-- Badge/ID -->
+  <symbol id="ic-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="5" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+    <line x1="7" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="17" y2="15"/>
+  </symbol>
+  <!-- Eye -->
+  <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <!-- Eye off -->
+  <symbol id="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M17.9 17.9A10.8 10.8 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 014.2-5.8M9.9 4.2A9.2 9.2 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.2 3.4M1 1l22 22"/>
+    <path d="M10.7 10.7a3 3 0 004.3 4.3"/>
+  </symbol>
+  <!-- Mail -->
+  <symbol id="ic-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+  </symbol>
+  <!-- Building / Station -->
+  <symbol id="ic-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 21V9m6 12V9"/>
+  </symbol>
+  <!-- Briefcase/Role -->
+  <symbol id="ic-role" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+  </symbol>
+  <!-- Printer -->
+  <symbol id="ic-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+    <rect x="6" y="14" width="12" height="8"/>
+  </symbol>
+  <!-- Copy -->
+  <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+  </symbol>
+  <!-- Download -->
+  <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol>
+  <!-- Refresh -->
+  <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="23 4 23 10 17 10"/><path d="M20.5 16.7A9 9 0 111 12a9 9 0 0111.6-8.6"/>
+  </symbol>
+  <!-- Globe/Language -->
+  <symbol id="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+    <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+  </symbol>
+  <!-- Trash -->
+  <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+    <path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+  </symbol>
+  <!-- Camera/Upload -->
+  <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </symbol>
+  <!-- ChevronRight -->
+  <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 18 15 12 9 6"/>
+  </symbol>
+  <!-- Pulse/Dot -->
+  <symbol id="ic-dot" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="5" fill="currentColor"/>
+  </symbol>
+  <!-- Book / Legal -->
+  <symbol id="ic-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+  </symbol>
+</svg>
+
+<!-- ====================================================================
+     TOAST CONTAINER
+     ==================================================================== -->
+<div id="toastZone" style="position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;"></div>
+
+<!-- ====================================================================
+     PRINT ZONE
+     ==================================================================== -->
+<div id="printZone" style="display:none;"></div>
+
+<!-- ====================================================================
+     SCREEN 1 — LOGIN PAGE
+     ==================================================================== -->
+<div id="screenLogin" style="min-height:100vh;display:flex;align-items:stretch;">
+  <!-- Left Column: Branding & Info -->
+  <div style="flex:1;display:none;background:linear-gradient(160deg,#07111F 0%,#0A1830 50%,#060D18 100%);padding:48px;flex-direction:column;justify-content:space-between;border-right:1px solid var(--navy-border);" id="loginBrandCol">
+    <!-- Logo -->
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:48px;">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#D4A84B,#B88A30);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" style="color:#07111F;"><use href="#ic-shield"/></svg>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:800;color:#E8EFF8;letter-spacing:-0.02em;">CrimeGPT</div>
+          <div style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;">Gujarat Police Suite</div>
+        </div>
+      </div>
+
+      <h1 style="font-size:30px;font-weight:800;color:#E8EFF8;line-height:1.2;letter-spacing:-0.02em;margin-bottom:16px;">
+        AI-Powered Police<br>Documentation Platform
+      </h1>
+      <p style="font-size:14px;color:#7A9BBD;line-height:1.7;max-width:360px;">
+        Enter case facts once. Instantly generate all official police documents — Chargesheets, Remand Letters, Panchanamas, LERS requests, and more.
+      </p>
+    </div>
+
+    <!-- Feature List -->
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:360px;">
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(44,126,248,0.12);border:1px solid rgba(44,126,248,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="16" height="16" style="color:#60A5FA;"><use href="#ic-doc"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#E8EFF8;margin-bottom:2px;">8 Auto-Generated Documents</div>
+          <div style="font-size:12px;color:#7A9BBD;">Chargesheet, Remand, Panchanama, LERS & more</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(24,167,107,0.12);border:1px solid rgba(24,167,107,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="16" height="16" style="color:#34D399;"><use href="#ic-scale"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#E8EFF8;margin-bottom:2px;">Real-Time BNS Legal NLP Engine</div>
+          <div style="font-size:12px;color:#7A9BBD;">Auto-suggests sections from Bharatiya Nyaya Sanhita</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(212,168,75,0.12);border:1px solid rgba(212,168,75,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="16" height="16" style="color:#D4A84B;"><use href="#ic-satellite"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#E8EFF8;margin-bottom:2px;">CCTNS & BharatPol Lookup</div>
+          <div style="font-size:12px;color:#7A9BBD;">Cross-jurisdiction criminal record verification</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="16" height="16" style="color:#A78BFA;"><use href="#ic-shield"/></svg>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#E8EFF8;margin-bottom:2px;">100% Offline &amp; Static</div>
+          <div style="font-size:12px;color:#7A9BBD;">No server required — runs fully in your browser</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="font-size:11px;color:#2A4060;font-family:'JetBrains Mono',monospace;">
+      PS-69EEFDFB90B99 &nbsp;·&nbsp; Kanad S.H.I.E.L.D. 2026
+    </div>
+  </div>
+
+  <!-- Right Column: Login Form -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px;min-height:100vh;">
+    <div style="width:100%;max-width:400px;">
+      <!-- Mobile Logo (shown when branding col is hidden) -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px;">
+        <div style="width:38px;height:38px;background:linear-gradient(135deg,#D4A84B,#B88A30);border-radius:9px;display:flex;align-items:center;justify-content:center;">
+          <svg width="20" height="20" style="color:#07111F;"><use href="#ic-shield"/></svg>
+        </div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:#E8EFF8;letter-spacing:-0.01em;">CrimeGPT</div>
+          <div style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;">Gujarat Police Suite</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:28px;">
+        <h2 style="font-size:22px;font-weight:800;color:#E8EFF8;letter-spacing:-0.02em;margin:0 0 6px;">Officer Sign In</h2>
+        <p style="font-size:13px;color:#7A9BBD;margin:0;">Access your secure police intelligence workspace.</p>
+      </div>
+
+      <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" style="display:flex;flex-direction:column;gap:18px;">
+        <div>
+          <label class="f-label" for="l_badge">Badge ID / Station Email</label>
+          <div style="position:relative;">
+            <svg width="16" height="16" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;pointer-events:none;"><use href="#ic-badge"/></svg>
+            <input type="text" id="l_badge" class="f-input f-input-icon" value="GJ-04-1187" placeholder="e.g. GJ-04-1187" required autocomplete="username" />
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="l_pin">Security PIN / Access Code</label>
+          <div style="position:relative;">
+            <svg width="16" height="16" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;pointer-events:none;"><use href="#ic-lock"/></svg>
+            <input type="password" id="l_pin" class="f-input f-input-icon" value="12345678" placeholder="Enter your PIN" required autocomplete="current-password" style="padding-right:42px;" />
+            <button type="button" id="togglePin" onclick="togglePinVisibility()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#4A6880;padding:0;display:flex;align-items:center;">
+              <svg width="16" height="16" id="eyeIcon"><use href="#ic-eye"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="l_role">Designated Role</label>
+          <div style="position:relative;">
+            <svg width="16" height="16" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;pointer-events:none;z-index:1;"><use href="#ic-role"/></svg>
+            <select id="l_role" class="f-input f-input-icon" style="cursor:pointer;appearance:none;">
+              <option value="IO">Investigating Officer (I.O.) — Full Filing Access</option>
+              <option value="SHO">Station House Officer (S.H.O.) — Supervisory Role</option>
+              <option value="LA">Legal Advisor (L.A.) — Review & Legal Audit</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-gold" style="margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <svg width="15" height="15"><use href="#ic-shield"/></svg>
+          <span>Authenticate &amp; Access Workspace</span>
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:12px;margin:22px 0;">
+        <hr class="divider" style="flex:1;"/>
+        <span style="font-size:11px;color:#4A6880;white-space:nowrap;">OR DEMO LOGIN</span>
+        <hr class="divider" style="flex:1;"/>
+      </div>
+
+      <!-- Quick Access Buttons -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;">
+        <button onclick="quickLogin('IO')" class="btn-outline" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:9px;">
+          <svg width="18" height="18" style="color:#60A5FA;"><use href="#ic-user"/></svg>
+          <div style="font-size:11.5px;font-weight:700;color:#E8EFF8;line-height:1;">I.O. Chauhan</div>
+          <div style="font-size:10px;color:#4A6880;">Shahibaug PS</div>
+        </button>
+        <button onclick="quickLogin('SHO')" class="btn-outline" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:9px;">
+          <svg width="18" height="18" style="color:#D4A84B;"><use href="#ic-building"/></svg>
+          <div style="font-size:11.5px;font-weight:700;color:#E8EFF8;line-height:1;">SHO Jadeja</div>
+          <div style="font-size:10px;color:#4A6880;">HQ Zone-1</div>
+        </button>
+        <button onclick="quickLogin('LA')" class="btn-outline" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:9px;">
+          <svg width="18" height="18" style="color:#34D399;"><use href="#ic-scale"/></svg>
+          <div style="font-size:11.5px;font-weight:700;color:#E8EFF8;line-height:1;">Adv. Joshi</div>
+          <div style="font-size:10px;color:#4A6880;">Legal Cell</div>
+        </button>
+      </div>
+
+      <p style="font-size:12px;color:#4A6880;text-align:center;">
+        New officer account?
+        <button onclick="showSignup()" style="background:none;border:none;color:#2C7EF8;cursor:pointer;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;padding:0;">Register here</button>
+      </p>
+
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--navy-border);font-size:11px;color:#2A4060;font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between;">
+        <span>PS-69EEFDFB90B99</span>
+        <span>100% Static &amp; Offline</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================
+     SCREEN 2 — SIGNUP / REGISTER PAGE
+     ==================================================================== -->
+<div id="screenSignup" style="min-height:100vh;display:none;align-items:stretch;">
+  <!-- Left column reuse -->
+  <div style="flex:1;display:none;background:linear-gradient(160deg,#07111F 0%,#0A1830 50%,#060D18 100%);padding:48px;flex-direction:column;justify-content:space-between;border-right:1px solid var(--navy-border);" id="signupBrandCol">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:48px;">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#D4A84B,#B88A30);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" style="color:#07111F;"><use href="#ic-shield"/></svg>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:800;color:#E8EFF8;letter-spacing:-0.02em;">CrimeGPT</div>
+          <div style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;">Gujarat Police Suite</div>
+        </div>
+      </div>
+      <h1 style="font-size:28px;font-weight:800;color:#E8EFF8;line-height:1.25;letter-spacing:-0.02em;margin-bottom:14px;">Create Your<br>Officer Account</h1>
+      <p style="font-size:14px;color:#7A9BBD;line-height:1.7;max-width:340px;">Register with your official police station credentials to gain secure access to the CrimeGPT documentation workspace.</p>
+    </div>
+    <div style="font-size:11px;color:#2A4060;font-family:'JetBrains Mono',monospace;">PS-69EEFDFB90B99 &nbsp;·&nbsp; Kanad S.H.I.E.L.D. 2026</div>
+  </div>
+
+  <!-- Signup Form -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px;min-height:100vh;">
+    <div style="width:100%;max-width:420px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px;">
+        <div style="width:38px;height:38px;background:linear-gradient(135deg,#D4A84B,#B88A30);border-radius:9px;display:flex;align-items:center;justify-content:center;">
+          <svg width="20" height="20" style="color:#07111F;"><use href="#ic-shield"/></svg>
+        </div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:#E8EFF8;letter-spacing:-0.01em;">CrimeGPT</div>
+          <div style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;">Gujarat Police Suite</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <h2 style="font-size:22px;font-weight:800;color:#E8EFF8;letter-spacing:-0.02em;margin:0 0 6px;">Officer Registration</h2>
+        <p style="font-size:13px;color:#7A9BBD;margin:0;">Register with your official police credentials to access the platform.</p>
+      </div>
+
+      <form id="signupForm" onsubmit="event.preventDefault(); handleSignup();" style="display:flex;flex-direction:column;gap:15px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="f-label" for="s_fname">First Name</label>
+            <input type="text" id="s_fname" class="f-input" placeholder="e.g. Ramesh" required />
+          </div>
+          <div>
+            <label class="f-label" for="s_lname">Last Name / Rank</label>
+            <input type="text" id="s_lname" class="f-input" placeholder="e.g. Chauhan" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="s_badge">Official Badge Number</label>
+          <div style="position:relative;">
+            <svg width="15" height="15" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;"><use href="#ic-badge"/></svg>
+            <input type="text" id="s_badge" class="f-input f-input-icon" placeholder="e.g. GJ-04-1187" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="s_email">Official Email</label>
+          <div style="position:relative;">
+            <svg width="15" height="15" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;"><use href="#ic-mail"/></svg>
+            <input type="email" id="s_email" class="f-input f-input-icon" placeholder="officer@gujaratpolice.gov.in" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="s_station">Police Station / Unit</label>
+          <div style="position:relative;">
+            <svg width="15" height="15" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;"><use href="#ic-building"/></svg>
+            <input type="text" id="s_station" class="f-input f-input-icon" placeholder="e.g. Shahibaug Police Station" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="s_role">Assigned Role</label>
+          <div style="position:relative;">
+            <svg width="15" height="15" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;z-index:1;"><use href="#ic-role"/></svg>
+            <select id="s_role" class="f-input f-input-icon" style="appearance:none;cursor:pointer;">
+              <option value="IO">Investigating Officer (I.O.)</option>
+              <option value="SHO">Station House Officer (S.H.O.)</option>
+              <option value="LA">Legal Advisor (L.A.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label" for="s_pin">Set Security PIN</label>
+          <div style="position:relative;">
+            <svg width="15" height="15" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4A6880;"><use href="#ic-lock"/></svg>
+            <input type="password" id="s_pin" class="f-input f-input-icon" placeholder="Minimum 8 characters" required minlength="8" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-gold" style="margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <svg width="15" height="15"><use href="#ic-user"/></svg>
+          <span>Create Officer Account</span>
+        </button>
+      </form>
+
+      <p style="font-size:12px;color:#4A6880;text-align:center;margin-top:18px;">
+        Already have access?
+        <button onclick="showLogin()" style="background:none;border:none;color:#2C7EF8;cursor:pointer;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;padding:0;">Sign in here</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================
+     MODAL — LOGIN SUCCESSFUL
+     ==================================================================== -->
+<div class="modal-overlay" id="successModal">
+  <div class="auth-surface animate-slide-up" style="width:100%;max-width:440px;padding:36px;text-align:center;position:relative;overflow:hidden;">
+    <!-- Accent Lines -->
+    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#18A76B,transparent);"></div>
+
+    <!-- Check Circle -->
+    <div style="position:relative;width:72px;height:72px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;">
+      <div class="ring-pulse"></div>
+      <div style="width:60px;height:60px;border-radius:50%;background:rgba(24,167,107,0.12);border:2px solid rgba(24,167,107,0.5);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;">
+        <svg width="28" height="28" fill="none" stroke="#18A76B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <polyline class="check-path" points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+    </div>
+
+    <span class="badge badge-emerald" style="margin-bottom:12px;display:inline-flex;">
+      <svg width="11" height="11"><use href="#ic-dot"/></svg>
+      Static Auth Verified
+    </span>
+
+    <h3 style="font-size:22px;font-weight:800;color:#E8EFF8;margin:0 0 6px;letter-spacing:-0.01em;">Login Successful</h3>
+    <p style="font-size:13px;color:#7A9BBD;margin:0 0 24px;">Welcome to Gujarat Police Crime Intelligence Portal.</p>
+
+    <!-- Officer Card -->
+    <div style="background:#060E18;border:1px solid var(--navy-border);border-radius:10px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--navy-border);">
+        <span style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;">Authenticated Officer</span>
+        <span id="sm_name" style="font-size:13px;font-weight:700;color:#D4A84B;"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <div style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;">Badge No.</div>
+          <div id="sm_badge" style="font-size:12.5px;font-weight:600;color:#E8EFF8;font-family:'JetBrains Mono',monospace;"></div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;">Role</div>
+          <span id="sm_role" style="font-size:11px;" class="badge badge-amber"></span>
+        </div>
+        <div style="grid-column:1/-1;">
+          <div style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;">Station / Jurisdiction</div>
+          <div id="sm_station" style="font-size:12px;color:#7A9BBD;"></div>
+        </div>
+        <div style="grid-column:1/-1;padding-top:8px;border-top:1px solid var(--navy-border);">
+          <div style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;">Session Token</div>
+          <div id="sm_token" style="font-size:11px;color:#2A4060;font-family:'JetBrains Mono',monospace;"></div>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="enterDashboard()" class="btn-primary" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
+      <span>Enter Command Center</span>
+      <svg width="14" height="14"><use href="#ic-arrow-right"/></svg>
+    </button>
+    <p style="font-size:12px;color:#4A6880;">Auto-redirecting in <span id="sm_countdown" style="color:#34D399;font-weight:700;font-family:'JetBrains Mono',monospace;">2</span>s&hellip;</p>
+  </div>
+</div>
+
+<!-- ====================================================================
+     SCREEN 3 — MAIN APPLICATION
+     ==================================================================== -->
+<div id="screenApp" style="height:100vh;display:none;flex-direction:column;">
+
+  <!-- TOP HEADER -->
+  <header style="height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--navy-border);background:var(--navy-card);flex-shrink:0;z-index:50;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <!-- Mobile menu / Logo -->
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:30px;height:30px;background:linear-gradient(135deg,#D4A84B,#B88A30);border-radius:7px;display:flex;align-items:center;justify-content:center;">
+          <svg width="16" height="16" style="color:#07111F;"><use href="#ic-shield"/></svg>
+        </div>
+        <span style="font-size:15px;font-weight:800;color:#E8EFF8;letter-spacing:-0.01em;">CrimeGPT</span>
+      </div>
+      <span style="height:18px;width:1px;background:var(--navy-border);"></span>
+      <div>
+        <div id="hdr_title" style="font-size:14px;font-weight:700;color:#E8EFF8;line-height:1;">Dashboard</div>
+        <div id="hdr_sub" style="font-size:11px;color:#4A6880;line-height:1;margin-top:2px;">Unified case intelligence overview</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;">
+      <!-- Language -->
+      <select id="hdrLang" onchange="changeLanguage(this.value)" style="background:#060E18;border:1px solid var(--navy-border);color:#7A9BBD;border-radius:7px;padding:5px 10px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;">
+        <option value="en">EN — English</option>
+        <option value="hi">HI — हिन्दी</option>
+        <option value="gu">GU — ગુજરાતી</option>
+      </select>
+
+      <!-- Role -->
+      <select id="hdrRole" onchange="changeRole(this.value)" style="background:#060E18;border:1px solid var(--navy-border);color:#7A9BBD;border-radius:7px;padding:5px 10px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;">
+        <option value="IO">I.O. — Investigating Officer</option>
+        <option value="SHO">S.H.O. — Station Head</option>
+        <option value="LA">L.A. — Legal Advisor</option>
+      </select>
+
+      <!-- Theme Toggle -->
+      <button onclick="toggleTheme()" class="theme-toggle" id="btnThemeToggle" title="Toggle Light/Dark Theme">
+        <svg width="15" height="15" id="themeIcon"><use href="#ic-sun"/></svg>
+      </button>
+
+      <!-- Reset -->
+      <button onclick="resetDemoData()" class="btn-outline btn-sm" style="display:flex;align-items:center;gap:6px;">
+        <svg width="13" height="13"><use href="#ic-refresh"/></svg>
+        <span>Reset</span>
+      </button>
+
+      <!-- Logout -->
+      <button onclick="logoutStatic()" class="btn-danger" style="display:flex;align-items:center;gap:6px;">
+        <svg width="13" height="13"><use href="#ic-logout"/></svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BODY: Sidebar + Main -->
+  <div style="display:flex;flex:1;overflow:hidden;">
+
+    <!-- SIDEBAR -->
+    <aside style="width:220px;flex-shrink:0;background:var(--navy-card);border-right:1px solid var(--navy-border);display:flex;flex-direction:column;overflow-y:auto;">
+
+      <!-- Officer Profile -->
+      <div style="padding:14px 12px;border-bottom:1px solid var(--navy-border);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(44,126,248,0.15);border:1px solid rgba(44,126,248,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="17" height="17" style="color:#60A5FA;"><use href="#ic-user"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <div id="sb_name" style="font-size:12.5px;font-weight:700;color:#E8EFF8;truncate:ellipsis;overflow:hidden;white-space:nowrap;">PI R. D. Chauhan</div>
+            <div id="sb_role" style="font-size:11px;color:#D4A84B;font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Investigating Officer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav style="padding:10px 8px;flex:1;" id="sideNavContainer"></nav>
+
+      <!-- Status Footer -->
+      <div style="padding:12px;border-top:1px solid var(--navy-border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:10px;color:#2A4060;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;">System Status</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:#18A76B;animation:ringPulse 2s ease-out infinite;"></div>
+            <span style="font-size:10px;color:#18A76B;font-weight:600;">Online</span>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#2A4060;font-family:'JetBrains Mono',monospace;">100% Static · No Server</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="appContent" style="flex:1;overflow-y:auto;padding:24px;">
+    </main>
+  </div>
+</div>
+
+<!-- ====================================================================
+     APPLICATION JAVASCRIPT
+     ==================================================================== -->
+<script>
+/* =======================================================================
+   CrimeGPT — 100% Static Police Intelligence Platform
+   All auth, state, NLP, and document generation are client-side only.
+   ======================================================================= */
+
+// ─────────────────────────────────────────────── I18N ──────────────────
+const I18N = {
+  en: {
+    dashboard:"Dashboard", newcase:"New Case Entry", diary:"Case Diary",
+    documents:"Document Generator", legal:"Legal Intelligence",
+    evidence:"Evidence Locker", crosscheck:"CCTNS / BharatPol",
+    search:"Search & Audit", impact:"Impact & About",
+    subDash:"Unified case intelligence overview",
+    subNew:"One entry, eight auto-generated official documents",
+    subDiary:"Chronological investigation timeline — FIR to Court",
+    subDocs:"Auto-generated documents with print & export",
+    subLegal:"Real-time BNS legal section & judgment recommendations",
+    subEvidence:"Digital evidence locker with chain-of-custody",
+    subCrosscheck:"Cross-jurisdiction criminal record lookup",
+    subSearch:"Case retrieval and tamper-evident audit trail",
+    subImpact:"How CrimeGPT transforms police operations",
+    role_IO:"Investigating Officer", role_SHO:"Station House Officer", role_LA:"Legal Advisor"
+  },
+  hi: {
+    dashboard:"डैशबोर्ड", newcase:"नई केस प्रविष्टि", diary:"केस डायरी",
+    documents:"दस्तावेज़ जनरेटर", legal:"विधिक बुद्धिमत्ता",
+    evidence:"साक्ष्य लॉकर", crosscheck:"CCTNS / भारतपोल जांच",
+    search:"खोज व ऑडिट", impact:"प्रभाव व परिचय",
+    subDash:"एकीकृत केस अवलोकन",
+    subNew:"एक बार भरें, आठ आधिकारिक दस्तावेज़",
+    subDiary:"एफआईआर से अदालत तक कालक्रम",
+    subDocs:"साझा डेटा से दस्तावेज़ — मुद्रण सहित",
+    subLegal:"NLP आधारित BNS धारा सुझाव",
+    subEvidence:"डिजिटल साक्ष्य टैगिंग",
+    subCrosscheck:"अंतर-राज्यीय रिकॉर्ड खोज",
+    subSearch:"केस खोज व ऑडिट",
+    subImpact:"पुलिसिंग कार्यक्षमता में क्रांति",
+    role_IO:"जांच अधिकारी", role_SHO:"थाना प्रभारी", role_LA:"विधि सलाहकार"
+  },
+  gu: {
+    dashboard:"ડેશબોર્ડ", newcase:"નવી કેસ એન્ટ્રી", diary:"કેસ ડાયરી",
+    documents:"દસ્તાવેજ જનરેટર", legal:"કાનૂની બુદ્ધિમત્તા",
+    evidence:"પુરાવા લોકર", crosscheck:"CCTNS / ભારતપોલ",
+    search:"શોધ અને ઓડિટ", impact:"અસર અને પરિચય",
+    subDash:"એકીકૃત કેસ ઝાંખી",
+    subNew:"એક વાર ભરો, આઠ દસ્તાવેજ",
+    subDiary:"FIRથી કોર્ટ સુધીનો સ્ટેટ",
+    subDocs:"ઓટો-ફિલ દસ્તાવેજ — પ્રિન્ટ સહિત",
+    subLegal:"NLP BNS કલમ સૂચન",
+    subEvidence:"ડિજિટલ પુરાવા ટેગિંગ",
+    subCrosscheck:"આંતર-રાજ્ય ગુનેગાર ખોજ",
+    subSearch:"કેસ ખોજ ઓડિટ",
+    subImpact:"પોલીસ કામગીરીમાં ક્રાંતિ",
+    role_IO:"તપાસ અધિકારી", role_SHO:"સ્ટેશન ઇન્ચાર્જ", role_LA:"કાનૂની સલાહકાર"
+  }
+};
+
+// ─────────────────────────────────────────────── LEGAL ENGINE ──────────
+const LEGAL_RULES = [
+  { kw:["murder","killed","death caused","stabbed to death","shot dead","homicide"], act:"BNS", section:"Sec. 103 — Punishment for Murder", judgment:"Bachan Singh v. State of Punjab (1980) AIR 898", conf:0.96 },
+  { kw:["theft","stole","stolen","shoplifting","pickpocket","snatched"], act:"BNS", section:"Sec. 303/304 — Theft & Snatching", judgment:"K.N. Mehra v. State of Rajasthan (1957) SCR 623", conf:0.92 },
+  { kw:["robbery","dacoity","armed robbery","looted"], act:"BNS", section:"Sec. 309/310 — Robbery & Dacoity", judgment:"State of Maharashtra v. Joseph Mingel Koli (1996)", conf:0.90 },
+  { kw:["rape","sexual assault","molest","outraged her modesty"], act:"BNS", section:"Sec. 64/74 — Sexual Offences", judgment:"State of Punjab v. Gurmit Singh (1996) 2 SCC 384", conf:0.95 },
+  { kw:["cheating","fraud","duped","forged","impersonat","counterfeit"], act:"BNS", section:"Sec. 318 — Cheating & Inducement", judgment:"Hridaya Ranjan Prasad Verma v. State of Bihar (2000)", conf:0.88 },
+  { kw:["online fraud","otp","phishing","upi fraud","cyber","hacked","fake link","whatsapp fraud","crypto"], act:"BNS + IT Act", section:"Sec. 318 BNS + Sec. 66C/66D IT Act — Cyber Fraud", judgment:"State of TN v. Suhas Katti (2004) C.C. 4680/2004", conf:0.94 },
+  { kw:["kidnap","abduct","missing child","ransom"], act:"BNS", section:"Sec. 137/140 — Kidnapping & Abduction", judgment:"Thakorlal D. Vadgama v. State of Gujarat (1973) 2 SCC 413", conf:0.89 },
+  { kw:["assault","beaten","hurt","injured him","attacked with","fracture"], act:"BNS", section:"Sec. 115/117 — Hurt / Grievous Hurt", judgment:"Mathai v. State of Kerala (2005) 3 SCC 260", conf:0.84 },
+  { kw:["dowry","harassed by in-laws","dowry death","cruelty"], act:"BNS", section:"Sec. 80/85 — Dowry Death & Cruelty", judgment:"Kans Raj v. State of Punjab (2000) 5 SCC 207", conf:0.88 },
+  { kw:["trespass","broke into","house breaking","burglary","lock broken"], act:"BNS", section:"Sec. 331 — House-Breaking / Trespass", judgment:"State of Maharashtra v. Mohd. Yakub (1980) 3 SCC 57", conf:0.82 },
+  { kw:["intimidat","threatened to kill","threat","blackmail"], act:"BNS", section:"Sec. 351 — Criminal Intimidation", judgment:"Manik Taneja v. State of Karnataka (2015) 7 SCC 423", conf:0.79 },
+  { kw:["drugs","narcotic","ganja","charas","heroin","ndps","contraband","mdma"], act:"NDPS Act", section:"Sec. 21/22 — Narcotic Possession", judgment:"Union of India v. Bal Mukund (2009) 12 SCC 161", conf:0.91 }
+];
+function analyzeNarrative(text) {
+  const t = (text||"").toLowerCase();
+  if (!t.trim()) return [];
+  const seen = new Set();
+  return LEGAL_RULES.filter(r => r.kw.some(k => t.includes(k))).filter(h => seen.has(h.section)?false:seen.add(h.section));
+}
+
+// ─────────────────────────────────────────────── MOCK CCTNS DB ─────────
+const MOCK_CCTNS = [
+  { name:"Suresh Kumar Yadav", aliases:["Sury","Suresh Bapunagar"], priorFIRs:["I-441/2024 (Cheating, Naroda PS)","I-089/2023 (Theft, Bapunagar PS)"], wantedStatus:"Not currently wanted", jurisdiction:"Ahmedabad City", source:"CCTNS Central Node", dangerLevel:"Moderate" },
+  { name:"Ramesh Solanki", aliases:["Ramo","Vastrapur Bullet"], priorFIRs:["I-210/2022 (Robbery, Vastrapur PS)"], wantedStatus:"Wanted — Non-Bailable Warrant", jurisdiction:"Surat / Ahmedabad", source:"BharatPol Inter-State Network", dangerLevel:"High" },
+  { name:"Iqbal Sheikh", aliases:["Bhai","IQ Doctor"], priorFIRs:["I-112/2025 (Cyber Fraud, Gandhinagar)"], wantedStatus:"Under Surveillance", jurisdiction:"Vadodara / Surat", source:"CCTNS Central Node", dangerLevel:"Low" },
+  { name:"Vikram Sinh Vaghela", aliases:["Vicky","Boss"], priorFIRs:["I-552/2023 (Assault, Kalupur PS)"], wantedStatus:"Wanted — Bail Jumped", jurisdiction:"Ahmedabad Rural", source:"BharatPol Inter-State Network", dangerLevel:"High" }
+];
+function cctnsLookup(q) {
+  const ql = (q||"").toLowerCase().trim();
+  if (!ql) return MOCK_CCTNS;
+  return MOCK_CCTNS.filter(r => r.name.toLowerCase().includes(ql) || r.aliases.some(a=>a.toLowerCase().includes(ql)));
+}
+
+// ─────────────────────────────────────────────── DEMO OFFICERS ─────────
+const DEMO_OFFICERS = {
+  IO: { name:"PI R. D. Chauhan", badge:"GJ-04-1187", station:"Shahibaug Police Station", roleTitle:"Investigating Officer (I.O.)" },
+  SHO: { name:"ACP V. K. Jadeja", badge:"GJ-01-0042", station:"Ahmedabad City HQ, Zone-1", roleTitle:"Station House Officer (S.H.O.)" },
+  LA: { name:"Adv. Meera Joshi", badge:"BAR-GJ-8812", station:"High Court of Gujarat, Ahmedabad", roleTitle:"Senior Legal Advisor (L.A.)" }
+};
+
+// ─────────────────────────────────────────────── STATIC STATE ──────────
+const STORE_KEY = "CGPT_STATE_V3";
+const AUTH_KEY  = "CGPT_AUTH_V3";
+let S = {
+  cases: [], audit: [], activeCaseId: null,
+  lang: "en", role: "IO",
+  user: { name:"PI R. D. Chauhan", badge:"GJ-04-1187", station:"Shahibaug Police Station", role:"IO" },
+  page: "dashboard"
+};
+let cdTimer = null;
+let currentDocKey = "purvani";
+
+// ─────────────────────────────────────────────── SEED DATA ─────────────
+function seedCases() {
+  return [
+    {
+      id:"AHD/CC/2026/0001", firNumber:"I-512/2026", status:"Under Investigation",
+      createdAt: new Date(Date.now()-172800000).toISOString(),
+      ps:"Shahibaug Police Station", district:"Ahmedabad City",
+      complainant:{ name:"Rakesh Bhai Patel", phone:"9825091244", address:"12, Ashirwad Society, Naranpura, Ahmedabad", gender:"Male" },
+      incidentDate:"2026-08-12", incidentLocation:"Near CG Road, Navrangpura, Ahmedabad",
+      narrative:"On 12 Aug 2026 at approx. 21:30 hrs, the accused, posing as a bank official, called the complainant and obtained his debit card OTP through a phishing link sent via WhatsApp, thereby duping him and fraudulently withdrawing Rs. 1,45,000 from his account. The accused also threatened the complainant when confronted, using a burner SIM traced later.",
+      accused:[{ name:"Suresh Kumar Yadav", age:"29", address:"Flat 4B, Silver Heights, Bapunagar, Ahmedabad" }],
+      itemsSeized:[{ desc:"Samsung Galaxy M34 mobile phone (IMEI 864201992019124)", qty:"1" },{ desc:"Vodafone-Idea burner SIM card (No. 9824188921)", qty:"1" },{ desc:"Bank passbook & transaction slips", qty:"3" }],
+      witnesses:[{ name:"Mahesh Trivedi", address:"14, Ashirwad Society, Naranpura" },{ name:"Constable Bharat Sinh (PW-2)", address:"Shahibaug Police Station" }],
+      io:{ name:"PI R. D. Chauhan", badge:"GJ-04-1187" },
+      sections:[ { act:"BNS + IT Act", section:"Sec. 318 BNS + Sec. 66C/66D IT Act — Cyber Fraud & Impersonation", judgment:"State of TN v. Suhas Katti (2004)", conf:0.94 }, { act:"BNS", section:"Sec. 351 — Criminal Intimidation", judgment:"Manik Taneja v. State of Karnataka (2015)", conf:0.79 } ],
+      diary:[ { ts:new Date(Date.now()-172800000).toISOString(), event:"FIR Registered", note:"Complaint received from Rakesh Patel. FIR I-512/2026 registered under BNS 318 & IT Act 66D.", by:"IO" }, { ts:new Date(Date.now()-129600000).toISOString(), event:"IP & CDR Traced", note:"Nodal officer confirmed transaction route to Bapunagar IP.", by:"IO" }, { ts:new Date(Date.now()-64800000).toISOString(), event:"Evidence Seized", note:"Samsung phone and SIM seized at Silver Heights under panchanama.", by:"IO" } ],
+      documents:{}, evidence:[{ dataUrl:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&q=80", tag:"Recovered Mobile Device (Phishing Source)", ts:new Date().toISOString(), by:"IO", hash:"9e107d9d372bb6826bd81d3" }]
+    },
+    {
+      id:"AHD/CC/2026/0002", firNumber:"I-330/2026", status:"Arrest Made",
+      createdAt: new Date(Date.now()-432000000).toISOString(),
+      ps:"Vastrapur Police Station", district:"Ahmedabad City",
+      complainant:{ name:"Meena Ben Joshi", phone:"9824055219", address:"24, Sundaram Flats, Vastrapur, Ahmedabad", gender:"Female" },
+      incidentDate:"2026-07-04", incidentLocation:"Vastrapur Lake parking area",
+      narrative:"The complainant's two-wheeler was forcibly stopped by two men on a motorcycle who snatched her gold chain and pushed her to the ground before fleeing towards Judges Bungalow Road. She sustained minor injuries on her hand.",
+      accused:[{ name:"Ramesh Solanki", age:"34", address:"Jhumpdi Rabari Colony, Vastrapur, Ahmedabad" }],
+      itemsSeized:[{ desc:"Recovered 22K Gold Chain (14 grams, cut)", qty:"1" },{ desc:"Hero Splendor Motorcycle GJ-01-EF-4412", qty:"1" }],
+      witnesses:[{ name:"Ketan Bhai Shah (Eye Witness)", address:"Shop 4, Vastrapur Lake" },{ name:"Dr. A. K. Dave (Civil Hospital)", address:"Ahmedabad" }],
+      io:{ name:"PSI V. M. Solanki", badge:"GJ-04-2291" },
+      sections:[ { act:"BNS", section:"Sec. 303/304 — Theft & Snatching", judgment:"K.N. Mehra v. State of Rajasthan (1957)", conf:0.92 }, { act:"BNS", section:"Sec. 115/117 — Hurt / Grievous Hurt", judgment:"Mathai v. State of Kerala (2005)", conf:0.84 } ],
+      diary:[ { ts:new Date(Date.now()-432000000).toISOString(), event:"FIR Registered", note:"FIR I-330/2026 registered for chain snatching and assault.", by:"IO" }, { ts:new Date(Date.now()-345600000).toISOString(), event:"CCTV Analyzed", note:"Splendor motorcycle traced toward Judges Bungalow.", by:"IO" }, { ts:new Date(Date.now()-172800000).toISOString(), event:"Accused Arrested", note:"Ramesh Solanki apprehended from Vastrapur hideout.", by:"IO" } ],
+      documents:{}, evidence:[]
+    }
+  ];
+}
+
+// ─────────────────────────────────────────────── PERSISTENCE ───────────
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ cases:S.cases, audit:S.audit, activeCaseId:S.activeCaseId })); } catch(e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const p = JSON.parse(raw); S.cases=p.cases||[]; S.audit=p.audit||[]; S.activeCaseId=p.activeCaseId||(S.cases[0]?S.cases[0].id:null); }
+    else { S.cases=seedCases(); S.activeCaseId=S.cases[0].id; logAudit(S.activeCaseId,"SYSTEM_INIT","Demo cases loaded."); saveState(); }
+  } catch(e) { S.cases=seedCases(); S.activeCaseId=S.cases[0].id; }
+}
+function logAudit(caseId, action, detail) {
+  S.audit.unshift({ id:'AUD-'+Math.random().toString(36).slice(2,8).toUpperCase(), ts:new Date().toISOString(), caseId:caseId||"SYS", action, detail, by:S.user.name+"("+S.role+")" });
+  saveState();
+}
+function resetDemoData() {
+  if (!confirm("Reset all data to initial demo cases? This cannot be undone.")) return;
+  localStorage.removeItem(STORE_KEY);
+  loadState();
+  toast("Data reset to initial Gujarat Police demo records.", "ok");
+  renderPage();
+}
+function getCase(id) { return S.cases.find(c=>c.id===id)||S.cases[0]; }
+function activeCase() { return getCase(S.activeCaseId); }
+
+// ─────────────────────────────────────────────── AUTH ──────────────────
+function showSignup() { document.getElementById("screenLogin").style.display="none"; document.getElementById("screenSignup").style.display="flex"; }
+function showLogin() { document.getElementById("screenSignup").style.display="none"; document.getElementById("screenLogin").style.display="flex"; }
+
+function checkSavedAuth() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (raw) { const u = JSON.parse(raw); S.user=u; S.role=u.role; switchToApp(); renderPage(); return true; }
+  } catch(e) {}
+  return false;
+}
+
+function quickLogin(role) {
+  document.getElementById("l_role").value = role;
+  document.getElementById("l_badge").value = DEMO_OFFICERS[role].badge;
+  handleLogin();
+}
+
+function handleLogin() {
+  const badge = document.getElementById("l_badge").value.trim() || "GJ-04-1187";
+  const role  = document.getElementById("l_role").value;
+  const off   = DEMO_OFFICERS[role] || { name:"Officer "+badge, badge, station:"Police Station", roleTitle:role };
+  S.role = role;
+  S.user = { name:off.name, badge:off.badge, station:off.station, role };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(S.user));
+  logAudit(S.activeCaseId, "LOGIN", `${off.name} authenticated.`);
+  showSuccessModal(off);
+}
+
+function handleSignup() {
+  const fname   = document.getElementById("s_fname").value.trim();
+  const lname   = document.getElementById("s_lname").value.trim();
+  const badge   = document.getElementById("s_badge").value.trim();
+  const station = document.getElementById("s_station").value.trim();
+  const role    = document.getElementById("s_role").value;
+  const name    = fname + " " + lname;
+  const off = { name, badge, station, roleTitle:{ IO:"Investigating Officer (I.O.)", SHO:"Station House Officer (S.H.O.)", LA:"Legal Advisor (L.A.)" }[role]||role };
+  S.role = role; S.user = { name, badge, station, role };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(S.user));
+  logAudit(S.activeCaseId, "REGISTER", `${name} registered and logged in.`);
+  showSuccessModal(off);
+}
+
+function showSuccessModal(off) {
+  document.getElementById("sm_name").textContent  = off.name;
+  document.getElementById("sm_badge").textContent  = off.badge;
+  document.getElementById("sm_station").textContent = off.station;
+  document.getElementById("sm_role").textContent   = off.roleTitle || off.role;
+  document.getElementById("sm_token").textContent  = "GP-AUTH-"+Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000);
+  document.getElementById("successModal").classList.add("active");
+  let sec = 2; document.getElementById("sm_countdown").textContent = sec;
+  if (cdTimer) clearInterval(cdTimer);
+  cdTimer = setInterval(()=>{ sec--; const el=document.getElementById("sm_countdown"); if(el) el.textContent=sec; if(sec<=0){clearInterval(cdTimer);enterDashboard();} }, 1000);
+}
+
+function enterDashboard() {
+  if (cdTimer) clearInterval(cdTimer);
+  document.getElementById("successModal").classList.remove("active");
+  switchToApp();
+  renderPage();
+}
+
+function switchToApp() {
+  document.getElementById("screenLogin").style.display  = "none";
+  document.getElementById("screenSignup").style.display = "none";
+  document.getElementById("screenApp").style.display    = "flex";
+  document.getElementById("screenApp").style.flexDirection = "column";
+}
+
+function logoutStatic() {
+  localStorage.removeItem(AUTH_KEY);
+  logAudit(S.activeCaseId,"LOGOUT",`${S.user.name} signed out.`);
+  document.getElementById("screenApp").style.display = "none";
+  document.getElementById("screenLogin").style.display = "flex";
+  toast("Signed out successfully.", "ok");
+}
+
+function changeRole(r) {
+  S.role=r; if(DEMO_OFFICERS[r]){S.user={...DEMO_OFFICERS[r],role:r};localStorage.setItem(AUTH_KEY,JSON.stringify(S.user));}
+  logAudit(S.activeCaseId,"ROLE_SWITCH",`Role changed to ${r}.`);
+  toast(`Switched to ${t("role_"+r)}`, "ok"); renderPage();
+}
+function changeLanguage(l) { S.lang=l; renderPage(); }
+
+function togglePinVisibility() {
+  const inp = document.getElementById("l_pin"); const ico = document.getElementById("eyeIcon");
+  if (inp.type==="password") { inp.type="text"; ico.innerHTML='<use href="#ic-eye-off"/>'; }
+  else { inp.type="password"; ico.innerHTML='<use href="#ic-eye"/>'; }
+}
+
+// ─────────────────────────────────────────────── UTILITIES ─────────────
+function t(k) { return (I18N[S.lang]&&I18N[S.lang][k])||I18N.en[k]||k; }
+function fmtDate(d) { if(!d) return "—"; const x=new Date(d); return isNaN(x)?d:x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); }
+function fmtDT(d)   { if(!d) return "—"; const x=new Date(d); return isNaN(x)?d:x.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+
+function toast(msg, kind="ok") {
+  const host = document.getElementById("toastZone");
+  const d = document.createElement("div");
+  d.className = `toast-item ${kind==="ok"?"toast-ok":"toast-warn"}`;
+  d.innerHTML = `<svg width="14" height="14"><use href="#${kind==="ok"?"ic-check":"ic-warn"}"/></svg><span>${msg}</span>`;
+  host.appendChild(d);
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ d.classList.add("toast-show"); }); });
+  setTimeout(()=>{ d.classList.remove("toast-show"); setTimeout(()=>d.remove(),300); }, 3200);
+}
+
+// ─────────────────────────────────────────────── DOCUMENT GENERATION ────
+const DOC_TYPES = [
+  {key:"purvani",    label:"Purvani Chargesheet",             sub:"Sec. 193(8) BNSS"},
+  {key:"medical",    label:"Medical / MLC Requisition",       sub:"Medico-Legal Memo"},
+  {key:"remand",     label:"Remand Request Letter",            sub:"Sec. 187 BNSS"},
+  {key:"seizure",    label:"Seizure Receipt & Panchanama",     sub:"Sec. 105 BNSS"},
+  {key:"courtcustody",label:"Court Custody Forwarding Memo",  sub:"Judicial Custody"},
+  {key:"panchanama", label:"Accused Arrest Panchanama",        sub:"Sec. 36/47 BNSS"},
+  {key:"faceid",     label:"Face ID & Bio-Metric Form",        sub:"TIP / CCTNS Linking"},
+  {key:"lers",       label:"Meta/WhatsApp LERS Request",       sub:"Sec. 94 BNSS + IT Act"}
+];
+
+function sl(c) { return !c.itemsSeized||!c.itemsSeized.length?"  [None]":c.itemsSeized.map((i,n)=>`  ${n+1}. ${i.desc} — Qty: ${i.qty||1}`).join("\n"); }
+function al(c) { return !c.accused||!c.accused.length?"  [Unidentified]":c.accused.map((a,n)=>`  ${n+1}. ${a.name||"Unidentified"}, Age: ${a.age||"—"}, R/o: ${a.address||"—"}`).join("\n"); }
+function secl(c){ return !c.sections||!c.sections.length?"[Pending]":c.sections.map(s=>s.section.split(" — ")[0]+"("+s.act+")").join("; "); }
+
+function genDoc(typeKey, c) {
+  const D = "=".repeat(72); const d = "-".repeat(72); const today = fmtDate(new Date());
+  const lh = `\n${D}\n            GUJARAT POLICE DEPARTMENT\n       OFFICE OF THE INVESTIGATING OFFICER\nStation: ${c.ps.toUpperCase()}\nDistrict: ${c.district.toUpperCase()}\nFIR No : ${c.firNumber}    Case ID: ${c.id}    Date: ${today}\nStatus : ${c.status.toUpperCase()}\n${D}\n`;
+  switch(typeKey) {
+    case "purvani": return lh+`\n        PURVANI CHARGESHEET (પુરવણી ચાર્જશીટ)\n   [Under Section 193(8) Bharatiya Nagarik Suraksha Sanhita]\n${d}\n\n1. COMPLAINANT:\n   Name    : ${c.complainant.name} (${c.complainant.gender||"—"})\n   Contact : ${c.complainant.phone||"—"}\n   Address : ${c.complainant.address||"—"}\n\n2. INCIDENT:\n   Date    : ${fmtDate(c.incidentDate)}\n   Place   : ${c.incidentLocation||"—"}\n\n3. ACCUSED:\n${al(c)}\n\n4. SECTIONS APPLIED: ${secl(c)}\n\n5. BRIEF FACTS:\n   ${c.narrative}\n\n6. MUDDAMAL (ARTICLES SEIZED):\n${sl(c)}\n\n7. INVESTIGATION STATUS:\n   Chargesheet prepared for framing of charges and trial.\n\n______________________________\nInvestigating Officer: ${c.io.name}\nBadge No: ${c.io.badge} | ${c.ps}`;
+    case "medical":  return lh+`\n   MEDICO-LEGAL EXAMINATION REQUISITION MEMO\n${d}\n\nTo,\nThe Chief Medical Officer,\nCivil Hospital, ${c.district}, Gujarat\n\nSub: Medico-Legal Examination for FIR No. ${c.firNumber}\n\nSir/Madam,\nKindly conduct medico-legal examination of the person below:\n\nName    : ${c.complainant.name}   Gender: ${c.complainant.gender||"—"}\nContact : ${c.complainant.phone||"—"}\nAddress : ${c.complainant.address||"—"}\nSections: ${secl(c)}\n\nBrief History:\n${c.narrative.slice(0,240)}...\n\nPlease furnish the MLC report at the earliest.\n\n______________________________\nForwarding Officer: ${c.io.name}\nBadge: ${c.io.badge} | ${c.ps}`;
+    case "remand":   return lh+`\n       APPLICATION FOR POLICE CUSTODY REMAND\n           [Under Section 187 BNSS, 2023]\n${d}\n\nIN THE COURT OF THE HON'BLE CHIEF JUDICIAL MAGISTRATE,\n${c.district.toUpperCase()}\n\nFIR No.: ${c.firNumber}   Sections: ${secl(c)}\n\nMOST RESPECTFULLY SHEWETH:\n\n1. Accused arrested on ${today}:\n${al(c)}\n\n2. Grounds — recovery of case property:\n${sl(c)}\n\n3. Custodial confrontation required for:\n   "${c.narrative.slice(0,200)}..."\n\nPRAYER: Grant Police Custody Remand for 5 (five) days.\n\n______________________________\nApplicant I.O.: ${c.io.name}, ${c.ps}`;
+    case "seizure":  return lh+`\n        SEIZURE RECEIPT & PANCHANAMA (પંચનામું)\n          [Under Section 105 BNSS, 2023]\n${d}\n\nPlace of Seizure : ${c.incidentLocation||c.ps}\nDate & Time      : ${fmtDT(new Date())}\n\nPANCHNAMA COMMENCED:\nIn presence of undersigned witnesses, items seized below:\n\nINVENTORY:\n${sl(c)}\n\nSeized From : ${c.accused[0]?c.accused[0].name:"[Accused]"}\nSealed with paper-seal No.: GP-SEC-${c.id.slice(-4)}\n\nWITNESSES:\n${c.witnesses.map((w,i)=>`  ${i+1}. ${w.name} — ${w.address}\n     Signature: _________________\n`).join("\n")}\n______________________________\nSeizing Officer: ${c.io.name}, ${c.ps}`;
+    case "courtcustody": return lh+`\n     COURT FORWARDING / JUDICIAL CUSTODY MEMO\n${d}\n\nTo,\nThe Hon'ble CJM Court, ${c.district}\n\nSub: Forwarding accused for Judicial Custody — FIR ${c.firNumber}\n\nAccused:\n${al(c)}\n\n1. Grounds of arrest communicated in writing.\n2. Family member duly intimated.\n3. MLC fitness report enclosed.\n\nPrayer: Remand to Judicial Custody pending chargesheet.\n\nEnclosures: Arrest Memo, MLC Report, Seizure Panchanama\n\n______________________________\nForwarding Officer: ${c.io.name}, ${c.ps}`;
+    case "panchanama": return lh+`\n          ACCUSED ARREST PANCHANAMA & MEMO\n          [Under Section 36 & 47 BNSS, 2023]\n${d}\n\nDate & Time of Arrest : ${fmtDT(new Date())}\nPlace of Arrest       : ${c.incidentLocation||c.ps}\nI.O.                  : ${c.io.name} (Badge: ${c.io.badge})\n\n1. ARRESTED PERSON:\n${al(c)}\n\n2. GROUNDS:\n   Sections: ${secl(c)}\n   "${c.narrative.slice(0,200)}..."\n\n3. STATUTORY COMPLIANCES:\n   [X] Informed of right to bail & legal counsel.\n   [X] Family / nominated person intimated.\n   [X] Physical search in presence of witnesses.\n   [X] Personal articles safe-kept.\n\nWITNESSES:\n${c.witnesses.map((w,i)=>`  ${i+1}. ${w.name} — ${w.address}`).join("\n")}\n\n_____________________     _____________________\nAccused Signature/LTI     Arresting Officer`;
+    case "faceid":   return lh+`\n        ACCUSED FACE IDENTIFICATION & BIO-METRIC DOSSIER\n${d}\n\nCase Ref  : FIR ${c.firNumber} u/s ${secl(c)}\nRecord ID : GP-BIO-${c.id.replace(/\W/g,"")}\n\nPERSONAL BIO-DATA:\n   Name    : ${c.accused[0]?c.accused[0].name:"—"}\n   Age     : ${c.accused[0]?c.accused[0].age:"—"}\n   Address : ${c.accused[0]?c.accused[0].address:"—"}\n\nIDENTIFICATION:\n   Facial Structure  : Oval / clean shaven\n   Distinguishing Marks : Scar on right forearm\n   Height / Build    : 5 ft 8 in / Medium\n\nT.I.P. RECORD:\n   Witness 1: ${c.complainant.name} — Confirmed Identity\n   Witness 2: ${c.witnesses[0]?c.witnesses[0].name:"Pending"}\n\nLINKED to CCTNS Central Database.\n\n______________________________\nRecorded By: ${c.io.name}, ${c.ps}`;
+    case "lers":     return lh+`\n  LAW ENFORCEMENT RESPONSE SYSTEM (LERS) DATA REQUISITION\n         Platform(s): Meta Platforms Inc. / WhatsApp LLC\n${d}\n\nREQUESTING AGENCY:\n${c.ps}, ${c.district}, Gujarat Police, India\nnodal.cyber@gujaratpolice.gov.in\n\nCASE REFERENCE:\n   FIR     : ${c.firNumber}     Internal ID: ${c.id}\n   Statute : Section 94 BNSS 2023 + IT Act Sec. 66C/66D\n\nTARGET IDENTIFIERS:\n   1. ${c.complainant.phone||"[Target phone]"}\n   2. ${c.accused[0]?c.accused[0].name:"[Suspect]"} — linked account/handle\n\nDATA REQUESTED:\n   1. Basic Subscriber Info (BSI)\n   2. IP Access Logs — Incident Date: ${fmtDate(c.incidentDate)}\n   3. 90-Day Emergency Preservation Order\n\nSUMMARY:\n${c.narrative}\n\nI certify this request is bona fide in connection with an active criminal investigation.\n\n______________________________\nCyber I.O.: ${c.io.name}, ${c.ps}`;
+    default: return "Document type not found.";
+  }
+}
+
+// ─────────────────────────────────────────────── NAVIGATION ─────────────
+const NAV_ITEMS = [
+  {key:"dashboard",   icon:"ic-home",      group:"Core"},
+  {key:"newcase",     icon:"ic-plus",      group:"Cases"},
+  {key:"diary",       icon:"ic-clock",     group:"Cases"},
+  {key:"documents",   icon:"ic-doc",       group:"Cases"},
+  {key:"legal",       icon:"ic-scale",     group:"Intelligence"},
+  {key:"evidence",    icon:"ic-archive",   group:"Intelligence"},
+  {key:"crosscheck",  icon:"ic-satellite", group:"Intelligence"},
+  {key:"search",      icon:"ic-search",    group:"System"},
+  {key:"impact",      icon:"ic-target",    group:"System"},
+];
+
+function renderNav() {
+  const nav = document.getElementById("sideNavContainer");
+  let groups = [...new Set(NAV_ITEMS.map(n=>n.group))];
+  let html = "";
+  groups.forEach(g => {
+    html += `<div class="section-header">${g}</div>`;
+    NAV_ITEMS.filter(n=>n.group===g).forEach(n => {
+      html += `<button class="nav-item${S.page===n.key?" active":""}" onclick="navigate('${n.key}')">
+        <svg width="15" height="15"><use href="#${n.icon}"/></svg>
+        <span>${t(n.key)}</span>
+      </button>`;
+    });
+  });
+  nav.innerHTML = html;
+
+  // Update header
+  document.getElementById("hdr_title").textContent = t(S.page);
+  const subKey = "sub" + S.page.charAt(0).toUpperCase() + S.page.slice(1);
+  document.getElementById("hdr_sub").textContent = t(subKey) || "";
+  document.getElementById("sb_name").textContent = S.user.name;
+  document.getElementById("sb_role").textContent = t("role_"+S.role);
+  document.getElementById("hdrLang").value = S.lang;
+  document.getElementById("hdrRole").value = S.role;
+}
+
+function navigate(page) { S.page = page; renderPage(); }
+
+function renderPage() {
+  renderNav();
+  const m = document.getElementById("appContent");
+  m.innerHTML = "";
+  switch(S.page) {
+    case "dashboard":  renderDashboard(m); break;
+    case "newcase":    renderNewCase(m);   break;
+    case "diary":      renderDiary(m);     break;
+    case "documents":  renderDocuments(m); break;
+    case "legal":      renderLegal(m);     break;
+    case "evidence":   renderEvidence(m);  break;
+    case "crosscheck": renderCrosscheck(m);break;
+    case "search":     renderSearch(m);    break;
+    case "impact":     renderImpact(m);    break;
+  }
+}
+
+// ─────────────────────────────────────────────── REUSABLE WIDGETS ────────
+function caseSelectorHtml(c) {
+  return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap;">
+    <select onchange="switchCase(this.value)" style="background:#060E18;border:1px solid var(--navy-border);color:var(--text-primary);border-radius:8px;padding:7px 14px;font-size:12.5px;font-family:'JetBrains Mono',monospace;cursor:pointer;outline:none;min-width:0;flex:1;max-width:460px;">
+      ${S.cases.map(x=>`<option value="${x.id}"${x.id===c.id?" selected":""}>${x.firNumber} — ${x.id} (${x.complainant.name})</option>`).join("")}
+    </select>
+    <span class="badge ${c.status==="Arrest Made"?"badge-purple":c.status==="Forwarded to Court"?"badge-blue":"badge-amber"}">${c.status}</span>
+  </div>`;
+}
+
+function switchCase(id) { S.activeCaseId=id; saveState(); renderPage(); }
+
+function emptyCard(msg) { return `<div style="padding:48px;text-align:center;color:var(--text-muted);border:1px dashed var(--navy-border);border-radius:10px;font-size:13.5px;">${msg}</div>`; }
+
+// ─────────────────────────────────────────────── VIEW: DASHBOARD ─────────
+function renderDashboard(m) {
+  const totalDocs = S.cases.reduce((s,c)=>s+Object.keys(c.documents||{}).length,0);
+  const totalSec  = S.cases.reduce((s,c)=>s+(c.sections?c.sections.length:0),0);
+  m.innerHTML = `<div class="fade-in" style="display:flex;flex-direction:column;gap:20px;max-width:1100px;margin:0 auto;">
+    <!-- Hero Banner -->
+    <div style="background:linear-gradient(135deg,#0D1F38 0%,#0A1628 60%,#070F1C 100%);border:1px solid var(--navy-border);border-radius:12px;padding:28px 32px;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:0;right:0;width:320px;height:100%;opacity:0.06;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+        <svg width="220" height="220" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="0.5"><use href="#ic-shield"/></svg>
+      </div>
+      <div style="position:relative;z-index:1;max-width:600px;">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <span class="badge badge-gold">PS-69EEFDFB90B99 &nbsp;·&nbsp; 8-in-1 Auto-Documentation</span>
+          <span class="badge badge-emerald"><svg width="7" height="7"><use href="#ic-dot"/></svg>&nbsp;100% Offline / No Server</span>
+        </div>
+        <h2 style="font-size:24px;font-weight:800;color:#E8EFF8;line-height:1.2;letter-spacing:-0.02em;margin:0 0 10px;">Enter case facts once. Generate every police document instantly.</h2>
+        <p style="font-size:13.5px;color:#7A9BBD;line-height:1.65;margin:0 0 20px;">One shared data pool eliminates repetitive entry across Purvani Chargesheets, Remand Letters, Panchanamas, LERS requests, and more.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button onclick="navigate('newcase')" class="btn-gold" style="width:auto;padding:9px 20px;font-size:13px;display:flex;align-items:center;gap:7px;">
+            <svg width="14" height="14"><use href="#ic-plus"/></svg>Register New FIR
+          </button>
+          <button onclick="navigate('documents')" class="btn-outline" style="padding:9px 20px;font-size:13px;display:flex;align-items:center;gap:7px;">
+            <svg width="14" height="14"><use href="#ic-doc"/></svg>Browse Documents
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+      ${kpiCard("Active Cases", S.cases.length, "ic-archive", "#2C7EF8")}
+      ${kpiCard("Documents Generated", totalDocs, "ic-doc", "#D4A84B")}
+      ${kpiCard("Legal Sections Mapped", totalSec, "ic-scale", "#18A76B")}
+      ${kpiCard("Audit Events", S.audit.length, "ic-search", "#8B5CF6")}
+    </div>
+
+    <!-- Two-Column -->
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+      <!-- Cases list -->
+      <div class="card" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--navy-border);">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#E8EFF8;text-transform:uppercase;letter-spacing:0.06em;">Registered Case Dossiers</div>
+            <div style="font-size:11.5px;color:#4A6880;margin-top:2px;">Select a case to view documents and timeline</div>
+          </div>
+          <button onclick="navigate('newcase')" class="btn-outline btn-sm" style="display:flex;align-items:center;gap:5px;">
+            <svg width="12" height="12"><use href="#ic-plus"/></svg>New Case
+          </button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${S.cases.map(c=>`
+            <div onclick="switchCase('${c.id}');navigate('documents');" class="card card-hover" style="padding:14px 16px;cursor:pointer;border-color:${c.id===S.activeCaseId?"rgba(44,126,248,0.5)":"var(--navy-border)"};background:${c.id===S.activeCaseId?"rgba(44,126,248,0.07)":"#060E18"};">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <span style="font-size:13px;font-weight:700;color:#E8EFF8;font-family:'JetBrains Mono',monospace;">${c.firNumber}</span>
+                    <span style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${c.id}</span>
+                    ${c.id===S.activeCaseId?'<span class="badge badge-blue" style="font-size:10px;">Active</span>':""}
+                  </div>
+                  <div style="font-size:12.5px;color:#7A9BBD;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+                    <span style="color:#D4A84B;font-weight:600;">${c.complainant.name}</span> &nbsp;&middot;&nbsp; ${c.ps} &nbsp;&middot;&nbsp; ${fmtDate(c.incidentDate)}
+                  </div>
+                  <div style="font-size:11.5px;color:#4A6880;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-style:italic;">"${(c.narrative||"").slice(0,80)}..."</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                  <span class="badge ${c.status==="Arrest Made"?"badge-purple":c.status==="Forwarded to Court"?"badge-blue":"badge-amber"}">${c.status}</span>
+                  <span style="font-size:10.5px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${Object.keys(c.documents||{}).length}/8 docs</span>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Efficiency Panel -->
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:18px;">
+        <div style="padding-bottom:14px;border-bottom:1px solid var(--navy-border);">
+          <div style="font-size:13px;font-weight:700;color:#E8EFF8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px;">Time Efficiency</div>
+          <div style="font-size:11.5px;color:#4A6880;">Police paperwork reduction estimate</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;"><span style="color:#E8EFF8;">Manual Process (7+ Forms)</span><span style="color:#F87171;font-family:'JetBrains Mono',monospace;font-weight:700;">~115 min</span></div>
+          <div style="height:7px;border-radius:4px;background:#0A1220;overflow:hidden;"><div style="height:100%;width:100%;background:#DC3545;border-radius:4px;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;"><span style="color:#E8EFF8;">With CrimeGPT</span><span style="color:#34D399;font-family:'JetBrains Mono',monospace;font-weight:700;">~15 min</span></div>
+          <div style="height:7px;border-radius:4px;background:#0A1220;overflow:hidden;"><div style="height:100%;width:13%;background:#18A76B;border-radius:4px;"></div></div>
+        </div>
+        <div style="background:#060E18;border:1px solid var(--navy-border);border-radius:8px;padding:14px;">
+          <div style="font-size:22px;font-weight:800;color:#18A76B;font-family:'JetBrains Mono',monospace;">87%</div>
+          <div style="font-size:12px;color:#7A9BBD;margin-top:2px;">Reduction in repetitive data entry per incident</div>
+        </div>
+        <button onclick="navigate('impact')" class="btn-outline" style="font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+          View Impact Evaluation <svg width="12" height="12"><use href="#ic-chevron-right"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function kpiCard(label, val, icon, color) {
+  return `<div class="kpi-card" style="border-color:${color}30;">
+    <div style="width:40px;height:40px;border-radius:9px;background:${color}1A;border:1px solid ${color}30;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="18" height="18" style="color:${color};"><use href="#${icon}"/></svg>
+    </div>
+    <div>
+      <div style="font-size:22px;font-weight:800;color:${color};font-family:'JetBrains Mono',monospace;line-height:1;">${val}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${label}</div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────── VIEW: NEW CASE ──────────
+function renderNewCase(m) {
+  m.innerHTML = `<div class="fade-in" style="max-width:820px;margin:0 auto;">
+    <div class="card" style="padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#E8EFF8;">Unified Police Case Entry</div>
+        <div style="font-size:11.5px;color:#4A6880;margin-top:2px;">All fields propagate automatically into all 8 legal document templates</div>
+      </div>
+      <select id="presetSelector" onchange="loadPreset(this.value)" style="background:#060E18;border:1px solid var(--navy-border);color:#60A5FA;border-radius:8px;padding:7px 14px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;">
+        <option value="">Load Sample FIR Preset...</option>
+        <option value="cyber">1. Cyber Fraud / WhatsApp OTP (BNS 318)</option>
+        <option value="snatching">2. Daylight Snatching / Assault (BNS 304)</option>
+        <option value="burglary">3. House-Breaking & Theft (BNS 331)</option>
+      </select>
+    </div>
+
+    <form id="caseForm" onsubmit="event.preventDefault();submitCase();" class="card" style="padding:28px;display:flex;flex-direction:column;gap:22px;">
+      
+      <!-- Section 1 -->
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="13" height="13"><use href="#ic-building"/></svg> 1. Police Station & Jurisdiction
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div><label class="f-label">Police Station</label><input type="text" id="n_ps" class="f-input" value="Shahibaug Police Station" required /></div>
+          <div><label class="f-label">District / Commissionerate</label><input type="text" id="n_district" class="f-input" value="Ahmedabad City" required /></div>
+        </div>
+      </div>
+
+      <!-- Section 2 -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="13" height="13"><use href="#ic-user"/></svg> 2. Complainant / Informant
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 120px;gap:12px;margin-bottom:12px;">
+          <div><label class="f-label">Full Name</label><input type="text" id="n_cname" class="f-input" placeholder="Complainant name" required /></div>
+          <div><label class="f-label">Contact Phone</label><input type="text" id="n_cphone" class="f-input" placeholder="10-digit number" /></div>
+          <div><label class="f-label">Gender</label><select id="n_cgender" class="f-input" style="cursor:pointer;"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        </div>
+        <div><label class="f-label">Residential Address</label><input type="text" id="n_caddr" class="f-input" placeholder="Full address" /></div>
+      </div>
+
+      <!-- Section 3 -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="13" height="13"><use href="#ic-book"/></svg> 3. Incident & Real-Time Legal NLP
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div><label class="f-label">Date of Incident</label><input type="date" id="n_idate" class="f-input" required /></div>
+          <div><label class="f-label">Place of Occurrence</label><input type="text" id="n_iloc" class="f-input" placeholder="Location" /></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="f-label">Incident Narrative (AI matches BNS provisions live)</label>
+          <textarea id="n_narrative" class="f-input" rows="4" oninput="updateNlpPreview(this.value)" placeholder="Describe the facts of the incident in detail..." style="resize:vertical;" required></textarea>
+        </div>
+        <div style="background:#060E18;border:1px solid var(--navy-border);border-radius:8px;padding:12px;" id="nlpPreviewBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;">Legal Intelligence Preview</span>
+            <span id="nlpCount" style="font-size:11px;color:#D4A84B;font-family:'JetBrains Mono',monospace;font-weight:700;">0 sections</span>
+          </div>
+          <div id="nlpTags" style="font-size:12px;color:#4A6880;font-style:italic;">Type narrative above to see auto-suggested BNS provisions...</div>
+        </div>
+      </div>
+
+      <!-- Section 4 -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="13" height="13"><use href="#ic-user"/></svg> 4. Accused Particulars
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 100px 1fr;gap:12px;">
+          <div><label class="f-label">Accused Name / Aliases</label><input type="text" id="n_aname" class="f-input" placeholder="Name" /></div>
+          <div><label class="f-label">Age</label><input type="number" id="n_aage" class="f-input" placeholder="—" /></div>
+          <div><label class="f-label">Address / Last Known Location</label><input type="text" id="n_aaddr" class="f-input" placeholder="Address" /></div>
+        </div>
+      </div>
+
+      <!-- Section 5 -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;display:flex;align-items:center;gap:8px;">
+            <svg width="13" height="13"><use href="#ic-archive"/></svg> 5. Seized Items (Muddamal)
+          </div>
+          <button type="button" onclick="addItemRow()" class="btn-outline btn-sm" style="display:flex;align-items:center;gap:5px;">
+            <svg width="11" height="11"><use href="#ic-plus"/></svg>Add Item
+          </button>
+        </div>
+        <div id="itemsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Section 6 -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;display:flex;align-items:center;gap:8px;">
+            <svg width="13" height="13"><use href="#ic-user"/></svg> 6. Witnesses / Panchas
+          </div>
+          <button type="button" onclick="addWitnessRow()" class="btn-outline btn-sm" style="display:flex;align-items:center;gap:5px;">
+            <svg width="11" height="11"><use href="#ic-plus"/></svg>Add Witness
+          </button>
+        </div>
+        <div id="witnessContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Section 7 -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2C7EF8;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg width="13" height="13"><use href="#ic-badge"/></svg> 7. Investigating Officer
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 200px;gap:12px;">
+          <div><label class="f-label">I.O. Full Name & Rank</label><input type="text" id="n_ioname" class="f-input" value="${S.user.name}" required /></div>
+          <div><label class="f-label">Badge Number</label><input type="text" id="n_iobadge" class="f-input" value="${S.user.badge}" required /></div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div style="padding-top:18px;border-top:1px solid var(--navy-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <p style="font-size:12px;color:#4A6880;margin:0;">FIR number is auto-generated upon registration.</p>
+        <button type="submit" class="btn-gold" style="width:auto;padding:11px 28px;display:flex;align-items:center;gap:8px;">
+          Register Case & Generate Documents
+          <svg width="14" height="14"><use href="#ic-arrow-right"/></svg>
+        </button>
+      </div>
+    </form>
+  </div>`;
+
+  document.getElementById("n_idate").value = new Date().toISOString().slice(0,10);
+  addItemRow("Mobile phone / SIM card", "1");
+  addWitnessRow("Constable (PW)", "Police Station");
+}
+
+function addItemRow(desc="", qty="1") {
+  const c = document.getElementById("itemsContainer"); if(!c) return;
+  const r = document.createElement("div");
+  r.className = "item-row"; r.style.cssText = "display:flex;gap:8px;align-items:center;";
+  r.innerHTML = `<input type="text" class="f-input i-desc" placeholder="Item description" value="${desc}" style="flex:1;" />
+    <input type="text" class="f-input i-qty" placeholder="Qty" value="${qty}" style="width:80px;" />
+    <button type="button" onclick="this.parentElement.remove()" class="btn-danger" style="width:auto;padding:8px 12px;flex-shrink:0;"><svg width="13" height="13"><use href="#ic-trash"/></svg></button>`;
+  c.appendChild(r);
+}
+function addWitnessRow(name="", addr="") {
+  const c = document.getElementById("witnessContainer"); if(!c) return;
+  const r = document.createElement("div");
+  r.className = "witness-row"; r.style.cssText = "display:flex;gap:8px;align-items:center;";
+  r.innerHTML = `<input type="text" class="f-input w-name" placeholder="Witness name" value="${name}" style="flex:1;" />
+    <input type="text" class="f-input w-addr" placeholder="Address / Station" value="${addr}" style="flex:1;" />
+    <button type="button" onclick="this.parentElement.remove()" class="btn-danger" style="width:auto;padding:8px 12px;flex-shrink:0;"><svg width="13" height="13"><use href="#ic-trash"/></svg></button>`;
+  c.appendChild(r);
+}
+function updateNlpPreview(narrative) {
+  const hits = analyzeNarrative(narrative);
+  document.getElementById("nlpCount").textContent = hits.length + " section" + (hits.length!==1?"s":"") + " detected";
+  document.getElementById("nlpTags").innerHTML = !hits.length
+    ? `<span style="color:#4A6880;font-style:italic;">No matches yet. Keep typing...</span>`
+    : `<div style="display:flex;flex-wrap:wrap;gap:6px;">${hits.map(h=>`<span class="badge badge-emerald"><svg width="10" height="10"><use href="#ic-scale"/></svg>&nbsp;${h.section.split(" — ")[0]} (${Math.round(h.conf*100)}%)</span>`).join("")}</div>`;
+}
+function loadPreset(key) {
+  if (!key) return;
+  const presets = {
+    cyber:{ cname:"Rakesh Bhai Patel", cphone:"9825091244", caddr:"12, Ashirwad Society, Naranpura, Ahmedabad", cgender:"Male", iloc:"Near CG Road, Navrangpura", narrative:"On 12 Aug 2026 at approx. 21:30 hrs, the accused, posing as a bank official, called the complainant and obtained his debit card OTP through a phishing link sent via WhatsApp, thereby duping him and fraudulently withdrawing Rs. 1,45,000 from his account. The accused also threatened the complainant when confronted, using a burner SIM traced later.", aname:"Suresh Kumar Yadav", aage:"29", aaddr:"Flat 4B, Silver Heights, Bapunagar, Ahmedabad", items:[{desc:"Samsung Galaxy M34 phone (IMEI 864201992019124)",qty:"1"},{desc:"Vodafone-Idea burner SIM card",qty:"1"}], witnesses:[{name:"Mahesh Trivedi",addr:"Naranpura, Ahmedabad"},{name:"Constable Bharat Sinh (PW)",addr:"Shahibaug PS"}] },
+    snatching:{ cname:"Meena Ben Joshi", cphone:"9824055219", caddr:"24, Sundaram Flats, Vastrapur, Ahmedabad", cgender:"Female", iloc:"Vastrapur Lake parking area", narrative:"The complainant's two-wheeler was forcibly stopped by two men on a motorcycle who snatched her gold chain and pushed her to the ground before fleeing towards Judges Bungalow Road. She sustained minor injuries on her hand.", aname:"Ramesh Solanki", aage:"34", aaddr:"Jhumpdi Rabari Colony, Vastrapur", items:[{desc:"Recovered 22K Gold Chain (cut, 14g)",qty:"1"},{desc:"Hero Splendor Motorcycle GJ-01-EF-4412",qty:"1"}], witnesses:[{name:"Ketan Bhai Shah",addr:"Vastrapur Lake"},{name:"Dr. A. K. Dave",addr:"Civil Hospital"}] },
+    burglary:{ cname:"Dilip Bhai Chauhan", cphone:"9825123901", caddr:"7, Krishna Nagar, Naroda, Ahmedabad", cgender:"Male", iloc:"Krishna Nagar Society, Naroda", narrative:"The accused broke into the complainant's house at night while the family was away and stole cash of Rs. 45,000, gold jewellery, and an LED television. Neighbours reported hearing a window being forced open around 2 AM.", aname:"Unidentified", aage:"", aaddr:"Naroda GIDC area", items:[{desc:"Recovered Iron Crowbar",qty:"1"},{desc:"Fingerprint lifts (window frame)",qty:"4"}], witnesses:[{name:"Prakash Patel (Neighbour)",addr:"8, Krishna Nagar, Naroda"}] }
+  };
+  const p = presets[key]; if(!p) return;
+  ["n_cname","n_cphone","n_caddr","n_iloc","n_narrative","n_aname","n_aage","n_aaddr"].forEach(id => { const el=document.getElementById(id); if(el && p[id.replace("n_","").replace("c","c").replace("a","a")]) el.value = p[id.replace("n_c","c").replace("n_a","a").replace("n_i","i").replace("n_","")]; });
+  document.getElementById("n_cname").value=p.cname; document.getElementById("n_cphone").value=p.cphone;
+  document.getElementById("n_caddr").value=p.caddr; document.getElementById("n_cgender").value=p.cgender;
+  document.getElementById("n_iloc").value=p.iloc; document.getElementById("n_narrative").value=p.narrative;
+  document.getElementById("n_aname").value=p.aname; document.getElementById("n_aage").value=p.aage; document.getElementById("n_aaddr").value=p.aaddr;
+  const ic=document.getElementById("itemsContainer"); ic.innerHTML=""; p.items.forEach(i=>addItemRow(i.desc,i.qty));
+  const wc=document.getElementById("witnessContainer"); wc.innerHTML=""; p.witnesses.forEach(w=>addWitnessRow(w.name,w.addr));
+  updateNlpPreview(p.narrative);
+  toast("Sample FIR preset loaded.", "ok");
+}
+function submitCase() {
+  const items = [...document.querySelectorAll(".item-row")].map(r=>({desc:r.querySelector(".i-desc").value.trim(),qty:r.querySelector(".i-qty").value.trim()||"1"})).filter(i=>i.desc);
+  const witnesses = [...document.querySelectorAll(".witness-row")].map(r=>({name:r.querySelector(".w-name").value.trim(),address:r.querySelector(".w-addr").value.trim()})).filter(w=>w.name);
+  const narrative = document.getElementById("n_narrative").value.trim();
+  const sections  = analyzeNarrative(narrative);
+  const newId  = "AHD/CC/2026/"+String(S.cases.length+1).padStart(4,"0");
+  const firNum = "I-"+Math.floor(100+Math.random()*899)+"/2026";
+  const nc = {
+    id:newId, firNumber:firNum, status:"Under Investigation", createdAt:new Date().toISOString(),
+    ps:document.getElementById("n_ps").value.trim(), district:document.getElementById("n_district").value.trim(),
+    complainant:{ name:document.getElementById("n_cname").value.trim(), phone:document.getElementById("n_cphone").value.trim(), address:document.getElementById("n_caddr").value.trim(), gender:document.getElementById("n_cgender").value },
+    incidentDate:document.getElementById("n_idate").value, incidentLocation:document.getElementById("n_iloc").value.trim(),
+    narrative, accused:[{ name:document.getElementById("n_aname").value.trim()||"Unidentified", age:document.getElementById("n_aage").value.trim(), address:document.getElementById("n_aaddr").value.trim() }],
+    itemsSeized:items.length?items:[{desc:"[None recorded]",qty:"—"}],
+    witnesses:witnesses.length?witnesses:[{name:"[None recorded]",address:""}],
+    io:{ name:document.getElementById("n_ioname").value.trim(), badge:document.getElementById("n_iobadge").value.trim() },
+    sections, diary:[{ ts:new Date().toISOString(), event:"FIR Registered", note:`FIR ${firNum} registered. ${sections.length} section(s) auto-suggested.`, by:S.user.name }],
+    documents:{}, evidence:[]
+  };
+  S.cases.unshift(nc); S.activeCaseId=newId;
+  logAudit(newId,"FIR_REGISTERED",`FIR ${firNum} filed. ${sections.length} sections auto-mapped.`);
+  toast(`FIR ${firNum} registered. ${sections.length} BNS section(s) detected.`, "ok");
+  navigate("legal");
+}
+
+// ─────────────────────────────────────────────── VIEW: DIARY ─────────────
+function renderDiary(m) {
+  const c = activeCase(); if(!c) { m.innerHTML=emptyCard("No case selected. Create a case first."); return; }
+  m.innerHTML = `<div class="fade-in" style="max-width:760px;margin:0 auto;">
+    ${caseSelectorHtml(c)}
+    <div class="card" style="padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--navy-border);">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#E8EFF8;display:flex;align-items:center;gap:8px;">
+            Investigation Diary
+            <span class="badge badge-blue">${c.diary.length} entries</span>
+          </div>
+          <div style="font-size:12px;color:#4A6880;margin-top:3px;">Tamper-evident chronological record</div>
+        </div>
+        <span class="badge ${c.status==="Arrest Made"?"badge-purple":"badge-amber"}">${c.status}</span>
+      </div>
+      <div style="position:relative;padding-left:26px;">
+        <div class="timeline-line"></div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          ${c.diary.map((e,i)=>`
+            <div style="position:relative;">
+              <div style="position:absolute;left:-22px;top:4px;width:14px;height:14px;border-radius:50%;background:#0D1F38;border:2px solid #2C7EF8;"></div>
+              <div class="card" style="padding:14px 16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:12px;font-weight:700;color:#D4A84B;font-family:'JetBrains Mono',monospace;">${e.event}</span>
+                  <span style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${fmtDT(e.ts)}</span>
+                </div>
+                <p style="font-size:12.5px;color:#C4D4E8;margin:0 0 6px;line-height:1.55;">${e.note}</p>
+                <div style="font-size:11px;color:#4A6880;display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--navy-border);">
+                  <span>By: <span style="color:#7A9BBD;">${e.by}</span></span>
+                  <span>Entry #${i+1}</span>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--navy-border);">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7A9BBD;margin-bottom:10px;">Add Investigation Milestone</div>
+        <div style="display:grid;grid-template-columns:220px 1fr auto;gap:10px;align-items:end;">
+          <div>
+            <label class="f-label">Event Type</label>
+            <select id="d_event" class="f-input" style="cursor:pointer;">
+              <option>Witness Statement Recorded</option>
+              <option>Accused Interrogated</option>
+              <option>Evidence Seized Under Panchanama</option>
+              <option>Accused Formally Arrested</option>
+              <option>Remand Granted by Court</option>
+              <option>Case Forwarded to Court</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-label">Specific Note / Detail</label>
+            <input type="text" id="d_note" class="f-input" placeholder="Describe the milestone..." />
+          </div>
+          <button onclick="addDiaryEntry()" class="btn-primary" style="width:auto;padding:10px 18px;display:flex;align-items:center;gap:6px;margin-top:1px;">
+            <svg width="13" height="13"><use href="#ic-plus"/></svg>Add
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function addDiaryEntry() {
+  const c = activeCase(); if(!c) return;
+  const ev = document.getElementById("d_event").value;
+  const note = document.getElementById("d_note").value.trim() || ev;
+  c.diary.push({ ts:new Date().toISOString(), event:ev, note, by:S.user.name+"("+S.role+")" });
+  if(ev.includes("Arrested")) c.status="Arrest Made";
+  if(ev.includes("Forwarded")) c.status="Forwarded to Court";
+  logAudit(c.id,"DIARY_ENTRY",ev+": "+note); saveState();
+  toast("Diary entry recorded.", "ok"); renderPage();
+}
+
+// ─────────────────────────────────────────────── VIEW: DOCUMENTS ─────────
+function renderDocuments(m) {
+  const c = activeCase(); if(!c) { m.innerHTML=emptyCard("No case selected."); return; }
+  if(!c.documents) c.documents={};
+  const docContent = c.documents[currentDocKey] || genDoc(currentDocKey, c);
+  m.innerHTML = `<div class="fade-in" style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+    ${caseSelectorHtml(c)}
+    <!-- 8 document tabs -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+      ${DOC_TYPES.map(d=>`
+        <button onclick="selectDoc('${d.key}')" class="card card-hover" style="padding:14px;text-align:left;cursor:pointer;border-color:${d.key===currentDocKey?"#2C7EF8":"var(--navy-border)"};background:${d.key===currentDocKey?"rgba(44,126,248,0.08)":"var(--navy-card)"};transition:all 0.15s;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <svg width="16" height="16" style="color:${d.key===currentDocKey?"#60A5FA":"#4A6880"};flex-shrink:0;margin-top:1px;"><use href="#ic-doc"/></svg>
+            <span style="font-size:10px;font-family:'JetBrains Mono',monospace;padding:2px 7px;border-radius:10px;${c.documents[d.key]?"background:rgba(24,167,107,0.12);color:#34D399;border:1px solid rgba(24,167,107,0.25);":"background:#060E18;color:#4A6880;border:1px solid var(--navy-border);"}">
+              ${c.documents[d.key]?"Ready":"Generate"}
+            </span>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:${d.key===currentDocKey?"#E8EFF8":"#7A9BBD"};line-height:1.3;">${d.label}</div>
+          <div style="font-size:10.5px;color:#4A6880;margin-top:3px;">${d.sub}</div>
+        </button>
+      `).join("")}
+    </div>
+    <!-- Document viewer -->
+    <div class="card" style="overflow:hidden;">
+      <div style="padding:14px 20px;background:#060E18;border-bottom:1px solid var(--navy-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#E8EFF8;">${DOC_TYPES.find(d=>d.key===currentDocKey).label}</div>
+          <div style="font-size:11.5px;color:#4A6880;margin-top:2px;">Auto-filled from case data pool — ${c.firNumber}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button onclick="copyDoc()" class="btn-outline btn-sm" style="display:flex;align-items:center;gap:5px;">
+            <svg width="12" height="12"><use href="#ic-copy"/></svg>Copy Text
+          </button>
+          <button onclick="downloadDoc()" class="btn-outline btn-sm" style="display:flex;align-items:center;gap:5px;">
+            <svg width="12" height="12"><use href="#ic-download"/></svg>Export .txt
+          </button>
+          <button onclick="printDoc()" class="btn-primary btn-sm" style="width:auto;display:flex;align-items:center;gap:5px;">
+            <svg width="12" height="12"><use href="#ic-print"/></svg>Print / PDF
+          </button>
+        </div>
+      </div>
+      <div style="padding:28px;background:#040A15;display:flex;justify-content:center;overflow-x:auto;">
+        <div class="doc-paper" style="width:100%;max-width:720px;padding:36px;">
+          <pre style="white-space:pre-wrap;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:#1A1A1A;margin:0;select:all;" id="docPre">${docContent}</pre>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function selectDoc(key) {
+  currentDocKey=key;
+  const c=activeCase(); if(!c) return;
+  if(!c.documents) c.documents={};
+  if(!c.documents[key]) { c.documents[key]=genDoc(key,c); logAudit(c.id,"DOC_GEN","Generated: "+DOC_TYPES.find(d=>d.key===key).label); saveState(); }
+  renderPage();
+}
+function copyDoc() { const t=document.getElementById("docPre"); if(!t) return; navigator.clipboard.writeText(t.textContent).then(()=>toast("Document copied to clipboard.", "ok")); }
+function downloadDoc() {
+  const text=document.getElementById("docPre").textContent;
+  const c=activeCase(); const fn=(c?c.firNumber:"case").replace(/\W/g,"_")+"_"+currentDocKey+".txt";
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"})); a.download=fn; a.click();
+  toast("Downloaded: "+fn, "ok");
+}
+function printDoc() {
+  const text=document.getElementById("docPre").textContent;
+  const pz=document.getElementById("printZone");
+  pz.style.display="block"; pz.innerHTML=`<pre style="font-family:monospace;font-size:12px;white-space:pre-wrap;line-height:1.6;">${text}</pre>`;
+  window.print(); setTimeout(()=>{pz.style.display="none"; pz.innerHTML="";},500);
+}
+
+// ─────────────────────────────────────────────── VIEW: LEGAL INTELLIGENCE ─
+function renderLegal(m) {
+  const c = activeCase(); if(!c) { m.innerHTML=emptyCard("No case selected."); return; }
+  m.innerHTML = `<div class="fade-in" style="max-width:820px;margin:0 auto;">
+    ${caseSelectorHtml(c)}
+    <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:20px;">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#4A6880;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><svg width="13" height="13"><use href="#ic-book"/></svg> Incident Narrative</div>
+        <div style="background:#060E18;border:1px solid var(--navy-border);border-radius:8px;padding:14px;font-size:13px;color:#C4D4E8;line-height:1.65;">${c.narrative||"(No narrative recorded)"}</div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#D4A84B;display:flex;align-items:center;gap:6px;"><svg width="13" height="13"><use href="#ic-scale"/></svg> Auto-Suggested BNS / Legal Provisions</div>
+          <span style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${c.sections.length} section(s)</span>
+        </div>
+        ${!c.sections.length ? emptyCard("No automatic matches. Attach a section manually below.") : `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${c.sections.map(s=>`
+              <div class="card card-hover" style="padding:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:#E8EFF8;margin-bottom:4px;">${s.section}</div>
+                    <div style="font-size:11.5px;color:#60A5FA;font-family:'JetBrains Mono',monospace;">${s.act}</div>
+                  </div>
+                  <span class="badge badge-emerald">${Math.round((s.conf||0.9)*100)}% match</span>
+                </div>
+                <div style="font-size:12px;color:#7A9BBD;border-top:1px solid var(--navy-border);padding-top:10px;display:flex;align-items:center;gap:6px;">
+                  <svg width="12" height="12" style="color:#D4A84B;"><use href="#ic-book"/></svg>
+                  <span style="font-style:italic;">${s.judgment}</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>`}
+      </div>
+      <div style="padding-top:16px;border-top:1px solid var(--navy-border);">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7A9BBD;margin-bottom:8px;">Manually Append Statutory Provision</div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="manualSection" class="f-input" placeholder="e.g. BNS Sec. 351 — Criminal Intimidation" />
+          <button onclick="addSection()" class="btn-primary" style="width:auto;padding:10px 18px;flex-shrink:0;display:flex;align-items:center;gap:6px;">
+            <svg width="13" height="13"><use href="#ic-plus"/></svg>Attach
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function addSection() {
+  const c=activeCase(); if(!c) return;
+  const v=document.getElementById("manualSection").value.trim(); if(!v) return;
+  c.sections.push({act:"Manual Entry",section:v,judgment:"Added by Investigating Officer",conf:1});
+  logAudit(c.id,"SECTION_ADDED",v); saveState(); toast("Section appended.", "ok"); renderPage();
+}
+
+// ─────────────────────────────────────────────── VIEW: EVIDENCE ──────────
+function renderEvidence(m) {
+  const c = activeCase(); if(!c) { m.innerHTML=emptyCard("No case selected."); return; }
+  if(!c.evidence) c.evidence=[];
+  m.innerHTML = `<div class="fade-in" style="max-width:820px;margin:0 auto;">
+    ${caseSelectorHtml(c)}
+    <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:20px;">
+      <div style="border:1px dashed var(--navy-border);border-radius:10px;padding:20px;background:#060E18;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#D4A84B;margin-bottom:12px;display:flex;align-items:center;gap:6px;"><svg width="13" height="13"><use href="#ic-camera"/></svg> Attach Digital Evidence with Chain-of-Custody Tagging</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div><label class="f-label">Select Image File</label><input type="file" id="ev_file" accept="image/*" class="f-input" /></div>
+          <div><label class="f-label">Tag / Description</label><input type="text" id="ev_tag" class="f-input" placeholder="e.g. Seized mobile phone, CCTV still" /></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11.5px;color:#4A6880;">Images stored in-browser for this session (no server upload).</span>
+          <button onclick="uploadEvidence()" class="btn-primary" style="width:auto;padding:9px 18px;display:flex;align-items:center;gap:6px;">
+            <svg width="13" height="13"><use href="#ic-camera"/></svg>Upload & Tag Evidence
+          </button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7A9BBD;margin-bottom:12px;">Evidence Locker — ${c.evidence.length} Item(s)</div>
+        ${!c.evidence.length ? emptyCard("No evidence uploaded for this case.") : `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+            ${c.evidence.map(ev=>`
+              <div class="card" style="overflow:hidden;">
+                <img src="${ev.dataUrl}" alt="Evidence" style="width:100%;height:140px;object-fit:cover;background:#040A15;" />
+                <div style="padding:12px;">
+                  <div style="font-size:12.5px;font-weight:700;color:#E8EFF8;margin-bottom:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${ev.tag}</div>
+                  <div style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${fmtDT(ev.ts)}</div>
+                  <div style="font-size:10px;color:#18A76B;font-family:'JetBrains Mono',monospace;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">SHA: ${ev.hash||"—"}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+function uploadEvidence() {
+  const c=activeCase(); if(!c) return;
+  const fi=document.getElementById("ev_file"); const tag=document.getElementById("ev_tag").value.trim()||"Evidence Item";
+  if(!fi.files[0]) { toast("Select an image file first.", "warn"); return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const hash=Array.from({length:16},()=>Math.floor(Math.random()*16).toString(16)).join("");
+    c.evidence.unshift({dataUrl:reader.result,tag,ts:new Date().toISOString(),by:S.user.name,hash});
+    logAudit(c.id,"EVIDENCE_UPLOAD","Tagged: "+tag+" | Hash: "+hash); saveState(); toast("Evidence uploaded and tagged.", "ok"); renderPage();
+  };
+  reader.readAsDataURL(fi.files[0]);
+}
+
+// ─────────────────────────────────────────────── VIEW: CROSSCHECK ─────────
+function renderCrosscheck(m) {
+  m.innerHTML = `<div class="fade-in" style="max-width:760px;margin:0 auto;">
+    <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#E8EFF8;display:flex;align-items:center;gap:8px;margin-bottom:6px;"><svg width="15" height="15"><use href="#ic-satellite"/></svg> CCTNS & BharatPol Inter-State Record Lookup</div>
+        <div style="font-size:12.5px;color:#4A6880;">Search the national criminal database for suspect aliases and prior records.</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <input type="text" id="cq" class="f-input" placeholder="Enter suspect name or alias (e.g. Suresh, Ramesh, Iqbal)..." onkeydown="if(event.key==='Enter')runCctns();" />
+        <button onclick="runCctns()" class="btn-primary" style="width:auto;padding:10px 20px;display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <svg width="13" height="13"><use href="#ic-search"/></svg>Search
+        </button>
+      </div>
+      <div id="cctnsResults" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12.5px;color:#4A6880;text-align:center;padding:20px;">Enter a name above or click Search to show all demo records.</div>
+      </div>
+      <div style="font-size:11.5px;color:#2A4060;border-top:1px solid var(--navy-border);padding-top:12px;">Demo dataset only. Production version integrates live CCTNS / BharatPol APIs over secure government network.</div>
+    </div>
+  </div>`;
+}
+function runCctns() {
+  const q=document.getElementById("cq").value;
+  const hits=cctnsLookup(q);
+  document.getElementById("cctnsResults").innerHTML = !hits.length ? emptyCard("No records found for this search.") :
+    hits.map(r=>`
+      <div class="card" style="padding:16px;border-color:${r.wantedStatus.includes("Wanted")?"rgba(220,53,69,0.4)":"var(--navy-border)"};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:12px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:700;color:#E8EFF8;margin-bottom:3px;">${r.name}</div>
+            <div style="font-size:12px;color:#7A9BBD;">Aliases: <span style="font-family:'JetBrains Mono',monospace;color:#D4A84B;">${r.aliases.join(", ")||"None"}</span></div>
+          </div>
+          <span class="badge ${r.wantedStatus.includes("Wanted")?"badge-rose":"badge-emerald"}">${r.wantedStatus}</span>
+        </div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:#7A9BBD;border-top:1px solid var(--navy-border);padding-top:10px;">
+          <div>Jurisdiction: <span style="color:#E8EFF8;">${r.jurisdiction}</span></div>
+          <div>Source: <span style="font-family:'JetBrains Mono',monospace;color:#60A5FA;">${r.source}</span></div>
+          <div style="flex:1;">Prior FIRs: <span style="color:#E8EFF8;">${r.priorFIRs.join("; ")||"None on record"}</span></div>
+        </div>
+      </div>`).join("");
+}
+
+// ─────────────────────────────────────────────── VIEW: SEARCH & AUDIT ─────
+function renderSearch(m) {
+  m.innerHTML = `<div class="fade-in" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1100px;margin:0 auto;">
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+      <div style="padding-bottom:12px;border-bottom:1px solid var(--navy-border);">
+        <div style="font-size:13px;font-weight:700;color:#E8EFF8;display:flex;align-items:center;gap:8px;margin-bottom:2px;"><svg width="14" height="14"><use href="#ic-search"/></svg> Full-Text Case Search</div>
+        <div style="font-size:12px;color:#4A6880;">Search by FIR, complainant, accused, or narrative keyword</div>
+      </div>
+      <input type="text" id="searchBox" oninput="doSearch(this.value)" class="f-input" placeholder="Type to search cases..." />
+      <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:400px;">
+        ${renderCaseList(S.cases)}
+      </div>
+    </div>
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--navy-border);">
+        <div style="font-size:13px;font-weight:700;color:#E8EFF8;display:flex;align-items:center;gap:8px;"><svg width="14" height="14"><use href="#ic-archive"/></svg> Audit Trail</div>
+        <span class="badge badge-purple">${S.audit.length} logs</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:440px;">
+        ${S.audit.map(a=>`
+          <div style="background:#060E18;border:1px solid var(--navy-border);border-radius:8px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:12px;font-weight:700;color:#D4A84B;font-family:'JetBrains Mono',monospace;">${a.action}</span>
+              <span style="font-size:11px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${fmtDT(a.ts)}</span>
+            </div>
+            <div style="font-size:12.5px;color:#C4D4E8;margin-bottom:4px;">${a.detail}</div>
+            <div style="font-size:11px;color:#4A6880;display:flex;gap:12px;">
+              <span>Case: <span style="color:#60A5FA;">${a.caseId}</span></span>
+              <span>By: ${a.by}</span>
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+function renderCaseList(list) {
+  return !list.length ? emptyCard("No cases match.") :
+    list.map(c=>`
+      <div onclick="switchCase('${c.id}');navigate('documents');" style="background:#060E18;border:1px solid var(--navy-border);border-radius:8px;padding:12px;cursor:pointer;transition:border-color 0.15s;" onmouseover="this.style.borderColor='#2C4E70'" onmouseout="this.style.borderColor='var(--navy-border)'">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:12.5px;font-weight:700;color:#E8EFF8;font-family:'JetBrains Mono',monospace;">${c.firNumber}</span>
+          <span style="font-size:10px;color:#4A6880;font-family:'JetBrains Mono',monospace;">${c.id}</span>
+        </div>
+        <div style="font-size:12px;color:#7A9BBD;">${c.complainant.name} &middot; ${c.ps}</div>
+      </div>`).join("");
+}
+function doSearch(q) {
+  const ql=(q||"").toLowerCase().trim();
+  const filtered = !ql ? S.cases : S.cases.filter(c=>c.firNumber.toLowerCase().includes(ql)||c.id.toLowerCase().includes(ql)||c.complainant.name.toLowerCase().includes(ql)||(c.accused[0]&&c.accused[0].name.toLowerCase().includes(ql))||(c.narrative||"").toLowerCase().includes(ql));
+  document.getElementById("searchResults").innerHTML = renderCaseList(filtered);
+}
+
+// ─────────────────────────────────────────────── VIEW: IMPACT ────────────
+function renderImpact(m) {
+  m.innerHTML = `<div class="fade-in" style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+    <div class="card" style="padding:28px;">
+      <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;">
+        <div style="width:48px;height:48px;border-radius:10px;background:rgba(212,168,75,0.12);border:1px solid rgba(212,168,75,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="22" height="22" style="color:#D4A84B;"><use href="#ic-target"/></svg>
+        </div>
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#E8EFF8;letter-spacing:-0.01em;margin:0 0 6px;">Why CrimeGPT Transforms Police Operations</h2>
+          <p style="font-size:13px;color:#7A9BBD;margin:0;">Problem Statement PS-69EEFDFB90B99 — Solution Architecture</p>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:#C4D4E8;line-height:1.7;margin:0 0 24px;">Investigating Officers spend 60%+ of duty hours manually re-typing the same details across 7+ documents per case. This leads to judicial delays, remand rejections on clerical errors, and investigation bottlenecks.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;">
+        ${[["Police Officers","One-time entry, automated document drafting, AI legal section suggestions.","ic-user","#2C7EF8"],["The Judiciary","Consistent BNS citations, complete chain-of-custody, fewer technicality rejections.","ic-scale","#18A76B"],["The Public","Faster FIR processing, transparent case tracking, rapid chargesheet submission.","ic-building","#8B5CF6"]].map(([title,desc,ic,c])=>`
+          <div class="card" style="padding:16px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:${c}1A;border:1px solid ${c}30;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+              <svg width="16" height="16" style="color:${c};"><use href="#${ic}"/></svg>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#E8EFF8;margin-bottom:5px;">For ${title}</div>
+            <div style="font-size:12px;color:#7A9BBD;line-height:1.55;">${desc}</div>
+          </div>`).join("")}
+      </div>
+      <div style="background:#060E18;border:1px solid rgba(44,126,248,0.3);border-radius:10px;padding:18px;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#D4A84B;margin-bottom:10px;">Prototype Verification — Delivered Capabilities</div>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13px;color:#C4D4E8;line-height:1.5;">
+          <li><strong style="color:#34D399;">8 Auto-Generated Documents</strong> — Chargesheet, Remand, Panchanama, MLC, LERS & more</li>
+          <li><strong style="color:#34D399;">100% Static Authentication</strong> — No Supabase or server dependency</li>
+          <li><strong style="color:#34D399;">Multi-Role Access</strong> — I.O., S.H.O., Legal Advisor with session management</li>
+          <li><strong style="color:#34D399;">CCTNS / BharatPol Lookup</strong> — Mock inter-state criminal records</li>
+          <li><strong style="color:#34D399;">Offline-Ready</strong> — Runs without internet after initial CDN load</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────── RESPONSIVE HELPERS ───────
+function applyResponsive() {
+  const isWide = window.innerWidth >= 900;
+  const lbc = document.getElementById("loginBrandCol");
+  const sbc = document.getElementById("signupBrandCol");
+  if (lbc) lbc.style.display = isWide ? "flex" : "none";
+  if (sbc) sbc.style.display = isWide ? "flex" : "none";
+}
+
+// ─────────────────────────────────────────────── THEME SWITCHER ──────────
+const THEME_KEY = "CGPT_THEME";
+function toggleTheme() {
+  const isLight = document.body.classList.toggle("light");
+  localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+  document.getElementById("themeIcon").innerHTML = `<use href="#${isLight ? "ic-moon" : "ic-sun"}"/>`;
+  toast(isLight ? "Light theme enabled" : "Dark theme enabled", "ok");
+}
+
+// ─────────────────────────────────────────────── BOOT ────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  // Load Theme
+  if (localStorage.getItem(THEME_KEY) === "light") {
+    document.body.classList.add("light");
+    const ti = document.getElementById("themeIcon");
+    if (ti) ti.innerHTML = '<use href="#ic-moon"/>';
+  }
+  
+  loadState();
+  applyResponsive();
+  window.addEventListener("resize", applyResponsive);
+  if (!checkSavedAuth()) {
+    document.getElementById("screenLogin").style.display = "flex";
+  }
+});
+</script>
+</body>
+</html>
